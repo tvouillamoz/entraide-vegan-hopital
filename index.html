@@ -47,7 +47,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:32px}
 <main>
 <header>
   <div class="mark" aria-hidden="true">🌱</div>
-  <div class="pill">Version 5 · Démonstration publique</div>
+  <div class="pill">Version 5.1 · Démonstration publique</div>
   <h1>Entraide végane<br>à l’hôpital</h1>
   <p class="lead">Un repas végane, un peu de réconfort et de solidarité pendant une hospitalisation.</p>
 </header>
@@ -130,10 +130,9 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:32px}
   </form>
   <div class="result" id="requestResult">Ta demande est prête ! Dans la vraie application, elle sera proposée aux bénévoles compatibles avec la distance choisie. Cette démonstration ne l'envoie à personne.<div class="notice"><strong>Recherche géographique simulée</strong><p>Exemple : un volontaire à 8 km, avec un rayon de 20 km, serait averti. Aucun calcul réel n’est effectué.</p><strong>Aperçu de l’e-mail fictif</strong><p>Une demande d’entraide a été publiée dans votre zone. Vous êtes libre de répondre ou non. Aucun achat ni déplacement réel n’est nécessaire.</p><button class="primary" type="button" onclick="openIncoming()">Consulter la demande comme volontaire</button></div></div>
 </section>
-<details style="margin-top:24px"><summary style="cursor:pointer;font-weight:600">Participer au test et proposer une amélioration</summary><p>Testez les deux parcours avec des informations fictives. Vous pouvez copier votre suggestion et la publier dans le groupe Facebook du projet. Rien n’est envoyé automatiquement.</p><label for="feedback">Votre suggestion (sans données personnelles)</label><textarea id="feedback" placeholder="Ce qui fonctionne, ce qui manque, ce qui pourrait être simplifié…"></textarea><button class="secondary" type="button" onclick="copyFeedback()">Copier ma suggestion</button><p id="feedbackStatus" role="status"></p></details><footer>Entraide végane à l'hôpital · France, Suisse, Belgique et Luxembourg · V5</footer>
+<section class="notice" style="margin-top:24px"><h2 style="font-size:18px;color:var(--ink);margin-top:0">Construisons cette application ensemble</h2><p>Une suggestion, une difficulté rencontrée ou une idée d'amélioration ? Vos retours sont précieux pour faire évoluer cette plateforme d'entraide.</p><p>Partagez vos impressions directement en commentaire de la publication dédiée dans le groupe Facebook « Pour un véganisme populaire ». Merci de ne pas publier de données personnelles ou médicales.</p><a href="https://www.facebook.com/photo?fbid=10243776014917537&amp;set=gm.30059846313638811&amp;idorvanity=2252664794783670&amp;locale=fr_FR" target="_blank" rel="noopener noreferrer" class="primary" style="display:inline-block;border-radius:11px;padding:12px 17px;font-weight:600;text-decoration:none">Donner mon avis sur Facebook</a><p>Merci de participer à la construction de ce projet communautaire. 🌱</p></section><footer>Entraide végane à l'hôpital · France, Suisse, Belgique et Luxembourg · V5.1</footer>
 </main>
 <script>
-async function copyFeedback(){const field=document.getElementById('feedback');const status=document.getElementById('feedbackStatus');if(!field.value.trim()){status.textContent='Écrivez une suggestion avant de la copier.';return;}try{await navigator.clipboard.writeText(field.value);status.textContent='Suggestion copiée. Vous pouvez la coller dans le groupe Facebook.';}catch(e){field.focus();field.select();status.textContent='Sélectionnez et copiez le texte avec Ctrl+C ou le menu de votre appareil.';}}
 function show(which){
   document.getElementById('home').style.display=which==='home'?'block':'none';
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
