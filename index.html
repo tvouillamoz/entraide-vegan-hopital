@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Entraide végane à l'hôpital — Bêta V8</title>
+<title>Entraide végane à l'hôpital — Bêta V8.1</title>
 <style>
 :root{--ink:#24332c;--muted:#68766f;--green:#28684d;--green2:#eaf3ed;--line:#e1e8e3;--paper:#fbfcfa;--white:#fff}
 *{box-sizing:border-box}
@@ -50,11 +50,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <main>
 <header>
   <div class="mark" aria-hidden="true">🌱</div>
-  <div class="pill">Version 8 · BÊTA</div>
+  <div class="pill">Version 8.1 · BÊTA</div>
   <h1>Entraide végane<br>à l’hôpital</h1>
   <p class="lead">Un repas végane, un peu de réconfort et de solidarité pendant une hospitalisation.</p>
 </header>
-<div class="notice"><strong>Phase de préinscription des volontaires</strong><p>Les demandes d’aide et le chat restent en simulation : aucune demande réelle n’est envoyée. Utilise uniquement des informations fictives dans ces deux parcours. La préinscription des volontaires sera réelle lorsqu'elle sera ouverte. Aucune aide immédiate n'est garantie.</p><p>France, Suisse, Belgique et Luxembourg.</p></div>
+<div class="notice"><strong>Phase de préinscription des volontaires</strong><p>Les demandes d’aide et le chat restent en simulation : aucune demande réelle n’est envoyée. Utilise uniquement des informations fictives dans ces deux parcours. La préinscription des volontaires sera réelle lorsqu'elle sera ouverte. Aucune aide immédiate n'est garantie.</p><p>Préinscriptions limitées à la Suisse. Les autres pays ne sont pas encore ouverts.</p></div>
 
 <section id="home">
 <div class="notice"><strong>Une rencontre, pas une commande</strong><p>Cette plateforme facilite le premier contact. Même une aide modeste et ponctuelle compte. Aucun engagement dans la durée : une fois en contact, vous êtes libres de vous organiser ensemble selon vos besoins, vos moyens et vos disponibilités.</p><p>Tous les aliments et boissons proposés doivent être véganes.</p></div>
@@ -81,9 +81,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <form id="volunteerForm" autocomplete="off" onsubmit="registerVolunteer(event)">
     <label for="vname">Prénom ou pseudo</label><input id="vname" maxlength="80" required placeholder="Comment pouvons-nous t'appeler ?">
     <label for="vemail">Adresse e-mail</label><input id="vemail" type="email" maxlength="254" required placeholder="test@example.com">
-    <p class="intro">Aucune adresse personnelle précise n’est nécessaire. Tu peux choisir un lieu proche de chez toi, de ton travail ou un hôpital que tu fréquentes.</p><label for="vaddress">Première zone : ville, code postal ou quartier</label><input id="vaddress" maxlength="120" required placeholder="Ex. : 1000 Lausanne">
+    <p class="intro">Choisis une commune suisse proche de chez toi, de ton travail ou d’un lieu où tu souhaites aider. N’indique ni ton adresse personnelle ni une adresse précise.</p><label for="vaddress">Première zone : commune suisse</label><input id="vaddress" maxlength="100" required autocomplete="off" placeholder="Ex. : Romont" data-municipality>
     <div class="grid">
-      <div><label for="vcountry">Pays</label><select id="vcountry"><option>Suisse</option><option>France</option><option>Belgique</option><option>Luxembourg</option></select></div>
+      <div><label for="vcountry">Pays</label><select id="vcountry"><option>Suisse</option></select></div>
       <div><label for="vradius">Distance maximale</label><select id="vradius"><option>5 km</option><option>10 km</option><option selected>20 km</option><option>35 km</option><option>50 km</option><option>100 km</option></select></div>
     </div>
     <div id="extraZones"></div><button type="button" class="secondary" onclick="addZone()">+ Ajouter une zone d'entraide</button>
@@ -99,10 +99,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <div class="notice" id="privacyNotice">
 <strong>Confidentialité de la préinscription</strong>
 <p>Le prénom ou pseudo, l'e-mail, les zones d'entraide, les disponibilités, les types d'aide et les consentements servent uniquement à gérer ta préinscription et, lorsque la mise en relation sera prête, à te prévenir des demandes compatibles. La réussite du questionnaire est enregistrée, pas le détail des réponses. Ces données peuvent révéler tes convictions alimentaires. Ne saisis ni adresse de domicile précise ni information médicale.</p>
+<p>Chaque zone contient une commune suisse, son numéro officiel, ses coordonnées géographiques de référence et le rayon choisi. Ces coordonnées correspondent à la commune, pas à ton domicile ni à ta position GPS. Pour vérifier la commune, le serveur transmet les termes de recherche au service géographique de swisstopo, sans transmettre les autres champs du formulaire. Ne saisis que des noms de communes dans la recherche.</p>
 <p>Les préinscriptions non confirmées expirent après 24 heures et les préinscriptions confirmées après 12 mois au maximum dans cette bêta. Tu peux supprimer ton inscription et tes zones grâce au lien privé reçu par e-mail. La suppression intervient dans la base active ; les sauvegardes et journaux techniques des prestataires peuvent avoir leurs propres délais.</p>
-<p>Cloudflare héberge le serveur et la base D1 (juridiction UE) et assure la vérification antispam. Brevo reçoit ton adresse e-mail pour envoyer la confirmation et, ultérieurement, les notifications. GitHub héberge la page. Ces services peuvent traiter des données techniques de connexion. Aucune donnée médicale n’est transmise par les formulaires de simulation.</p>
-<p id="privacyController">Test privé : responsable et contact à préciser avant l'ouverture au public.</p>
-<p>Tu peux retirer ton accord en supprimant ta préinscription. Tu peux demander l'accès, la rectification, la suppression ou la limitation de tes données et exercer tes autres droits applicables auprès du contact indiqué. Tu peux aussi saisir l'autorité compétente en matière de protection des données.</p>
+<p>Cloudflare héberge le serveur et la base D1 (juridiction UE) et assure la vérification antispam. Brevo reçoit ton adresse e-mail pour envoyer la confirmation et, ultérieurement, les notifications. GitHub héberge la page. Ces services et le service de recherche de swisstopo peuvent traiter des données techniques de connexion. Aucune donnée médicale n’est transmise par les formulaires de simulation.</p>
+<p id="privacyController">Responsable du traitement : Thierry Vouillamoz. Contact de confidentialité : entraide-vegan.setback898@passinbox.com.</p>
+<p>Tu peux retirer ton accord en supprimant ta préinscription. Tu peux demander l'accès, la rectification, la suppression ou la limitation de tes données et exercer tes autres droits applicables auprès du contact indiqué. Tu peux aussi saisir l’autorité compétente en matière de protection des données. Pour la Suisse : le Préposé fédéral à la protection des données et à la transparence (PFPDT).</p>
 <label class="check"><input id="privacy" type="checkbox" required> J'ai lu cette notice et je consens explicitement au traitement des données de ma préinscription, y compris les éventuelles informations révélant mes convictions alimentaires, pour les finalités indiquées.</label>
 <label class="check"><input id="notifications" type="checkbox" required> J'accepte de recevoir les e-mails liés à mon inscription et, lorsque la fonctionnalité sera disponible, aux demandes d'aide dans mes zones.</label></div>
 <div id="captchaMount" aria-label="Vérification antispam"></div>
@@ -134,10 +135,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <form autocomplete="off" onsubmit="demo(event,'requestResult')">
     <label for="rname">Prénom ou pseudo</label><input id="rname" required placeholder="Comment pouvons-nous t'appeler ?">
     <label for="remail">Adresse e-mail</label><input id="remail" type="email" required placeholder="test@example.com">
-    <label for="hospital">Nom de l'hôpital</label><input id="hospital" required placeholder="Ex. : CHUV, Hôpital de la Pitié-Salpêtrière…">
+    <label for="hospital">Nom de l'hôpital</label><input id="hospital" required placeholder="Ex. : CHUV, HFR…">
     <label for="haddress">Adresse de l'hôpital</label><input id="haddress" required placeholder="Rue, code postal, ville, pays">
     <div class="grid">
-      <div><label for="rcountry">Pays</label><select id="rcountry"><option>Suisse</option><option>France</option><option>Belgique</option><option>Luxembourg</option></select></div>
+      <div><label for="rcountry">Pays</label><select id="rcountry"><option>Suisse</option></select></div>
       <div><label for="when">Quand as-tu besoin d'aide ?</label><select id="when"><option>Dès que possible</option><option>Aujourd'hui</option><option>Demain</option><option>À une date précise</option></select></div>
     </div>
     <label for="allergy">Allergies alimentaires</label><select id="allergy" required onchange="toggleDetail('allergy')"><option value="">Choisir une réponse</option><option value="none">Aucune allergie connue</option><option value="yes">Oui, à préciser</option><option value="unknown">Je ne sais pas</option></select><textarea id="allergyDetail" aria-label="Préciser les allergies" hidden disabled></textarea>
@@ -169,7 +170,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <button class="primary" type="submit">Demander un petit coup de main (simulation)</button><p id="quickError" role="status"></p></form>
 <div class="result" id="quickResult">Demande fictive prête. Dans la future application, les volontaires à proximité pourront recevoir une notification. Aucun message réel n’est envoyé.<div class="actions"><button class="primary" onclick="openIncoming()">Consulter la demande comme volontaire</button></div></div></section>
 <section id="accountLink" class="panel"><button class="back" onclick="show('home')">← Retour à l'accueil</button><h2 id="accountTitle"></h2><p id="accountIntro"></p><button type="button" class="primary" id="accountButton">Confirmer</button><p id="accountStatus" role="status"></p></section>
-<section class="notice" style="margin-top:24px"><h2 style="font-size:18px;color:var(--ink);margin-top:0">Construisons cette application ensemble</h2><p>Une suggestion, une difficulté rencontrée ou une idée d'amélioration ? Vos retours sont précieux pour faire évoluer cette plateforme d'entraide.</p><p>Partagez vos impressions directement en commentaire de la publication dédiée dans le groupe Facebook « Pour un véganisme populaire ». Merci de ne pas publier de données personnelles ou médicales.</p><a href="https://www.facebook.com/photo?fbid=10243776014917537&amp;set=gm.30059846313638811&amp;idorvanity=2252664794783670&amp;locale=fr_FR" target="_blank" rel="noopener noreferrer" class="primary" style="display:inline-block;border-radius:11px;padding:12px 17px;font-weight:600;text-decoration:none">Donner mon avis sur Facebook</a><p>Merci de participer à la construction de ce projet communautaire. 🌱</p></section><footer>Entraide végane à l'hôpital · France, Suisse, Belgique et Luxembourg · V8</footer>
+<section class="notice" style="margin-top:24px"><h2 style="font-size:18px;color:var(--ink);margin-top:0">Construisons cette application ensemble</h2><p>Une suggestion, une difficulté rencontrée ou une idée d'amélioration ? Vos retours sont précieux pour faire évoluer cette plateforme d'entraide.</p><p>Partagez vos impressions directement en commentaire de la publication dédiée dans le groupe Facebook « Pour un véganisme populaire ». Merci de ne pas publier de données personnelles ou médicales.</p><a href="https://www.facebook.com/photo?fbid=10243776014917537&amp;set=gm.30059846313638811&amp;idorvanity=2252664794783670&amp;locale=fr_FR" target="_blank" rel="noopener noreferrer" class="primary" style="display:inline-block;border-radius:11px;padding:12px 17px;font-weight:600;text-decoration:none">Donner mon avis sur Facebook</a><p>Merci de participer à la construction de ce projet communautaire. 🌱</p></section><footer>Entraide végane à l'hôpital · Suisse · V8.1</footer>
 </main>
 <script>
 function show(which){
@@ -196,13 +197,109 @@ function checkVeganQuiz(){
  return ok;
 }
 let zoneCount=0;
-function addZone(){if(el('extraZones').children.length>=4){alert('Cinq zones maximum pendant la bêta.');return;}const n=++zoneCount;const d=document.createElement('fieldset');d.className='notice';d.innerHTML=`<legend>Zone supplémentaire</legend><label for="zone${n}">Ville, quartier ou établissement</label><input id="zone${n}" maxlength="120" required><div class="grid"><div><label for="country${n}">Pays</label><select id="country${n}"><option>Suisse</option><option>France</option><option>Belgique</option><option>Luxembourg</option></select></div><div><label for="radius${n}">Distance maximale</label><select id="radius${n}">${[5,10,20,35,50,100].map(x=>`<option>${x} km</option>`).join('')}</select></div></div><button type="button" class="secondary" style="margin-top:10px">Retirer cette zone</button>`;d.querySelector('button').onclick=()=>d.remove();el('extraZones').append(d);}
+const municipalitySelections=new WeakMap();
+function setupMunicipality(input){
+  const status=document.createElement("p");
+  status.className="intro";
+  status.setAttribute("role","status");
+  status.textContent="Entre au moins deux lettres, puis sélectionne une commune.";
+  const results=document.createElement("div");
+  results.setAttribute("aria-label","Communes proposées");
+  input.after(results);
+  results.after(status);
+  let timer,version=0;
+  input.addEventListener("input",()=>{
+    clearTimeout(timer);
+    const requestVersion=++version;
+    municipalitySelections.delete(input);
+    input.setCustomValidity(input.value?"Sélectionne une commune dans les propositions.":"");
+    results.replaceChildren();
+    const query=input.value.trim();
+    if(query.length<2){
+      status.textContent="Entre au moins deux lettres, puis sélectionne une commune.";
+      return;
+    }
+    if(!/^[\p{L}\p{M} .’'()\/-]+$/u.test(query)||query.split(/\s+/).length>10){
+      status.textContent="Entre uniquement le nom d’une commune, sans adresse ni numéro.";
+      return;
+    }
+    status.textContent="Recherche des communes…";
+    timer=setTimeout(async()=>{
+      if(requestVersion!==version||!input.isConnected)return;
+      try{
+        const data=await api("/municipalities?q="+encodeURIComponent(query));
+        if(requestVersion!==version||!input.isConnected)return;
+        if(!Array.isArray(data.municipalities))throw new Error("Résultats indisponibles.");
+        if(!data.municipalities.length){
+          status.textContent="Aucune commune suisse trouvée. Vérifie l’orthographe.";
+          return;
+        }
+        status.textContent="Sélectionne une commune parmi les propositions.";
+        for(const m of data.municipalities){
+          const button=document.createElement("button");
+          button.type="button";
+          button.className="secondary";
+          button.style.cssText="display:block;width:100%;text-align:left;margin-top:5px";
+          const display=m.name+" — "+m.cantonName;
+          button.textContent=display;
+          button.addEventListener("click",()=>{
+            ++version;
+            municipalitySelections.set(input,{location:m.location,municipalityId:m.municipalityId,display});
+            input.value=display;
+            input.setCustomValidity("");
+            input.focus();
+            results.replaceChildren();
+            status.textContent="Commune sélectionnée : "+display;
+          });
+          results.append(button);
+        }
+      }catch{
+        if(requestVersion!==version||!input.isConnected)return;
+        status.textContent="Recherche indisponible. Réessaie lorsque le serveur V8.1 sera accessible.";
+      }
+    },350);
+  });
+}
+function selectedZone(input,radius){
+  const selected=municipalitySelections.get(input);
+  if(!selected||input.value!==selected.display){
+    input.setCustomValidity("Sélectionne une commune dans les propositions.");
+    input.reportValidity();
+    return null;
+  }
+  return {
+    country:"Suisse",
+    location:selected.location,
+    municipalityId:selected.municipalityId,
+    radius:parseInt(radius.value,10)
+  };
+}
+function addZone(){
+  if(el("extraZones").children.length>=4){
+    alert("Cinq zones maximum pendant la bêta.");
+    return;
+  }
+  const n=++zoneCount;
+  const d=document.createElement("fieldset");
+  d.className="notice";
+  d.innerHTML=`<legend>Zone supplémentaire</legend>
+    <label for="zone${n}">Commune suisse</label>
+    <input id="zone${n}" maxlength="100" required autocomplete="off" placeholder="Ex. : Bulle" data-municipality>
+    <label for="radius${n}">Distance maximale</label>
+    <select id="radius${n}">${[5,10,20,35,50,100].map(x=>`<option ${x===20?"selected":""}>${x} km</option>`).join("")}</select>
+    <button type="button" class="secondary" data-remove-zone style="margin-top:10px">Retirer cette zone</button>`;
+  d.querySelector("[data-remove-zone]").onclick=()=>d.remove();
+  el("extraZones").append(d);
+  setupMunicipality(d.querySelector("[data-municipality]"));
+}
+setupMunicipality(el("vaddress"));
 function quickDemo(e){e.preventDefault();const needs=[...document.querySelectorAll('input[name="quickNeed"]:checked')].map(x=>x.value);if(!needs.length){el('quickError').textContent='Choisis au moins une possibilité.';el('quickResult').style.display='none';return;}el('quickError').textContent='';const a=el('qallergy').value,m=el('qmedical').value;el('shownAllergy').textContent=a==='yes'?el('qallergyDetail').value:a==='none'?'Aucune allergie connue':'Information inconnue — à clarifier avant toute aide alimentaire';el('shownMedical').textContent=m==='yes'?el('qmedicalDetail').value:m==='none'?'Aucune restriction médicale supplémentaire signalée.':'Information inconnue — à clarifier avec l’équipe soignante';el('shownHome').textContent='Repas maison : non demandés dans ce parcours.';el('helperHygiene').hidden=true;el('shownDetails').textContent='Petit coup de main : '+needs.join(' · ')+' · '+el('qhospital').value+' · Modalités à discuter ensemble.';el('chat').hidden=true;el('messages').replaceChildren();el('decisionStatus').textContent='';el('quickResult').style.display='block';}
 function openIncoming(){show('volunteer');el('incoming').open=true;el('incoming').scrollIntoView({behavior:'smooth'});}
 function decision(yes){el('decisionStatus').textContent=yes?'Aide acceptée (simulation).':'Demande passée. Vous n’avez pas à vous justifier.';el('chat').hidden=!yes;el('chatAllergy').textContent=el('shownAllergy').textContent;el('chatMedical').textContent='Restrictions prescrites par l’équipe soignante : '+el('shownMedical').textContent;}
 function sendMessage(){const f=el('message');if(!f.value.trim())return;const p=document.createElement('p');p.textContent='Vous : '+f.value;el('messages').append(p);f.value='';}
 
 const API="https://entraide-vegan-api.tvouillamoz.workers.dev";
+const EXPECTED_POLICY="v8.1-2026-12-18";
 const PUBLIC_SITE_KEY="0x4AAAAAAG1v5kYkigdYH1l6";
 let captchaToken="", widgetId=null, registrationConfig=null, captchaLoading=false;
 async function api(path,body){
@@ -215,6 +312,12 @@ async function loadRegistration(){
   if(registrationConfig && registrationConfig.mode!=="closed")return;
   try{
     registrationConfig=await api("/config");
+    if(registrationConfig.policy!==EXPECTED_POLICY){
+      registrationConfig=null;
+      el("registerButton").disabled=true;
+      el("registrationMode").textContent="Mise à jour V8.1 en cours : les préinscriptions reprendront lorsque le serveur sera compatible.";
+      return;
+    }
     const m=registrationConfig.mode;
     el("registrationMode").textContent=m==="public"?"Les préinscriptions sont ouvertes. Une confirmation par e-mail est nécessaire.":m==="test"?"Test privé : seule l’adresse e-mail de test autorisée par le projet peut être utilisée. Utilise des données fictives pour le reste.":"Les préinscriptions sont temporairement fermées.";
     if(m==="public")el("privacyController").textContent="Responsable du traitement : "+registrationConfig.controller+". Contact : "+registrationConfig.contact+".";
@@ -238,11 +341,14 @@ const selectedValues=name=>[...document.querySelectorAll('input[name="'+name+'"]
 async function registerVolunteer(e){
   e.preventDefault();
   if(!checkVeganQuiz()){el("veganQuiz").scrollIntoView({behavior:"smooth"});return;}
-  if(!captchaToken || !registrationConfig || registrationConfig.mode==="closed")return;
-  let zones=[{location:el("vaddress").value,country:el("vcountry").value,radius:parseInt(el("vradius").value,10)}];
+  if(!captchaToken || !registrationConfig || registrationConfig.mode==="closed" || registrationConfig.policy!==EXPECTED_POLICY)return;
+  const first=selectedZone(el("vaddress"),el("vradius"));
+  if(!first)return;
+  const zones=[first];
   for(const z of el("extraZones").children){
-    const fields=z.querySelectorAll("input,select");
-    zones.push({location:fields[0].value,country:fields[1].value,radius:parseInt(fields[2].value,10)});
+    const zone=selectedZone(z.querySelector("[data-municipality]"),z.querySelector("select"));
+    if(!zone)return;
+    zones.push(zone);
   }
   const payload={email:el("vemail").value.trim(),displayName:el("vname").value,availability:selectedValues("availability"),helpTypes:selectedValues("helpType"),zones,quiz1:selectedValues("veganQ1")[0],quiz2:selectedValues("veganQ2")[0],voluntary:el("voluntary").checked,financial:el("financial").checked,notifications:el("notifications").checked,privacy:el("privacy").checked,policy:registrationConfig.policy,turnstileToken:captchaToken};
   el("registerButton").disabled=true;
@@ -250,7 +356,7 @@ async function registerVolunteer(e){
   try{
     const result=await api("/register",payload);
     el("volunteerResult").textContent=result.message;
-    el("volunteerForm").reset();el("extraZones").replaceChildren();
+    el("volunteerForm").reset();el("extraZones").replaceChildren();el("vaddress").dispatchEvent(new Event("input"));
     el("veganFeedback1").textContent="";el("veganFeedback2").textContent="";
     el("veganQuizStatus").textContent="Les deux bonnes réponses sont nécessaires pour poursuivre l’inscription.";
   }catch(ex){el("volunteerResult").textContent=ex.message||"Service temporairement indisponible.";}
