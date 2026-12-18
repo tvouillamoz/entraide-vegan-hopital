@@ -2,8 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Entraide végane à l'hôpital — Prototype</title>
+<title>Entraide végane à l'hôpital — Bêta V8</title>
 <style>
 :root{--ink:#24332c;--muted:#68766f;--green:#28684d;--green2:#eaf3ed;--line:#e1e8e3;--paper:#fbfcfa;--white:#fff}
 *{box-sizing:border-box}
@@ -41,17 +42,19 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:32px}
 .pill{display:inline-block;border-radius:99px;padding:4px 9px;background:var(--green2);color:var(--green);font-size:12px;font-weight:650;margin-bottom:12px}
 @media(max-width:600px){main{margin-top:28px}.choices,.grid{grid-template-columns:1fr}.choice{min-height:130px}.panel{padding:19px}}
 [hidden]{display:none!important}
+button:disabled{opacity:.55;cursor:not-allowed}
+#captchaMount{max-width:100%;overflow:auto}
 </style>
 </head>
 <body>
 <main>
 <header>
   <div class="mark" aria-hidden="true">🌱</div>
-  <div class="pill">Version 7 · Démonstration publique</div>
+  <div class="pill">Version 8 · BÊTA</div>
   <h1>Entraide végane<br>à l’hôpital</h1>
   <p class="lead">Un repas végane, un peu de réconfort et de solidarité pendant une hospitalisation.</p>
 </header>
-<div class="notice">Plateforme de mise en relation entre personnes véganes. Chaque personne reste libre de proposer, accepter ou refuser une aide. Aucun paiement ne passe par cette démonstration. Les formulaires ne transmettent aucune donnée et ne la conservent pas durablement. Aucun e-mail réel, aucun déplacement ni achat réel. Pour ce test, utilisez uniquement des informations fictives, y compris les adresses, e-mails et allergies.</div>
+<div class="notice"><strong>Phase de préinscription des volontaires</strong><p>Les demandes d’aide et le chat restent en simulation : aucune demande réelle n’est envoyée. Utilise uniquement des informations fictives dans ces deux parcours. La préinscription des volontaires sera réelle lorsqu'elle sera ouverte. Aucune aide immédiate n'est garantie.</p><p>France, Suisse, Belgique et Luxembourg.</p></div>
 
 <section id="home">
 <div class="notice"><strong>Une rencontre, pas une commande</strong><p>Cette plateforme facilite le premier contact. Même une aide modeste et ponctuelle compte. Aucun engagement dans la durée : une fois en contact, vous êtes libres de vous organiser ensemble selon vos besoins, vos moyens et vos disponibilités.</p><p>Tous les aliments et boissons proposés doivent être véganes.</p></div>
@@ -59,14 +62,14 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:32px}
     <button class="choice" onclick="show('volunteer')">
       <span class="symbol">🤝</span>
       <strong>Je m'inscris pour apporter mon aide</strong>
-      <small>Proposer un coup de main près de chez moi.</small>
+      <small>Me préinscrire pour proposer un coup de main.</small>
     </button>
     <button class="choice" onclick="show('request')">
       <span class="symbol">💚</span>
       <strong>J'ai besoin d'une aide</strong>
-      <small>Demander un repas végane pendant mon hospitalisation.</small>
+      <small>Essayer le parcours de demande (simulation).</small>
     </button>
-    <button class="choice" onclick="show('quick')"><span class="symbol">☕</span><strong>J'ai besoin d'un petit coup de main</strong><small>Quelques encas, une visite ou un premier contact, sans long formulaire.</small></button>
+    <button class="choice" onclick="show('quick')"><span class="symbol">☕</span><strong>J'ai besoin d'un petit coup de main</strong><small>Essayer le parcours simplifié (simulation).</small></button>
   </div>
 </section>
 
@@ -74,27 +77,38 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:32px}
   <button class="back" onclick="show('home')">← Retour à l'accueil</button>
   <h2>Proposer mon aide</h2>
   <p class="intro">Indique les lieux autour desquels tu souhaites proposer ton aide.</p>
-  <form autocomplete="off" onsubmit="demo(event,'volunteerResult')">
-    <label for="vname">Prénom ou pseudo</label><input id="vname" required placeholder="Comment pouvons-nous t'appeler ?">
-    <label for="vemail">Adresse e-mail</label><input id="vemail" type="email" required placeholder="test@example.com">
-    <p class="intro">Aucune adresse personnelle précise n’est nécessaire. Tu peux choisir un lieu proche de chez toi, de ton travail ou un hôpital que tu fréquentes.</p><label for="vaddress">Première zone : ville, code postal ou quartier</label><input id="vaddress" required placeholder="Ex. : 1000 Lausanne">
+  <p id="registrationMode" role="status" class="notice">Vérification de la disponibilité des préinscriptions…</p>
+  <form id="volunteerForm" autocomplete="off" onsubmit="registerVolunteer(event)">
+    <label for="vname">Prénom ou pseudo</label><input id="vname" maxlength="80" required placeholder="Comment pouvons-nous t'appeler ?">
+    <label for="vemail">Adresse e-mail</label><input id="vemail" type="email" maxlength="254" required placeholder="test@example.com">
+    <p class="intro">Aucune adresse personnelle précise n’est nécessaire. Tu peux choisir un lieu proche de chez toi, de ton travail ou un hôpital que tu fréquentes.</p><label for="vaddress">Première zone : ville, code postal ou quartier</label><input id="vaddress" maxlength="120" required placeholder="Ex. : 1000 Lausanne">
     <div class="grid">
       <div><label for="vcountry">Pays</label><select id="vcountry"><option>Suisse</option><option>France</option><option>Belgique</option><option>Luxembourg</option></select></div>
       <div><label for="vradius">Distance maximale</label><select id="vradius"><option>5 km</option><option>10 km</option><option selected>20 km</option><option>35 km</option><option>50 km</option><option>100 km</option></select></div>
     </div>
     <div id="extraZones"></div><button type="button" class="secondary" onclick="addZone()">+ Ajouter une zone d'entraide</button>
     <label>Ce que tu pourrais proposer (plusieurs choix possibles)</label>
-    <label class="check"><input type="checkbox"> Apporter des produits végans emballés</label>
-    <label class="check"><input type="checkbox"> Apporter un repas préparé maison</label>
-    <label class="check"><input type="checkbox"> Faire quelques courses</label>
-    <label class="check"><input type="checkbox"> Apporter un petit mot ou tenir compagnie lors d’une visite autorisée</label>
-<div class="notice" id="veganQuiz"><strong>Quelques connaissances essentielles</strong><p>Pour respecter les convictions des personnes hospitalisées, vérifions ensemble deux bases de l’alimentation végane.</p>
+    <label class="check"><input type="checkbox" name="helpType" value="produits"> Apporter des produits végans emballés</label>
+    <label class="check"><input type="checkbox" name="helpType" value="maison"> Apporter un repas préparé maison</label>
+    <label class="check"><input type="checkbox" name="helpType" value="courses"> Faire quelques courses</label>
+    <label class="check"><input type="checkbox" name="helpType" value="compagnie"> Apporter un petit mot ou tenir compagnie lors d’une visite autorisée</label>
+<fieldset style="border:0;padding:0;margin:20px 0"><legend><strong>Disponibilités habituelles (facultatif)</strong></legend><p class="intro">Ces jours sont indicatifs, sans engagement. Tu peux ne rien sélectionner.</p><div class="grid"><label class="check"><input type="checkbox" name="availability" value="Lundi"> Lundi</label><label class="check"><input type="checkbox" name="availability" value="Mardi"> Mardi</label><label class="check"><input type="checkbox" name="availability" value="Mercredi"> Mercredi</label><label class="check"><input type="checkbox" name="availability" value="Jeudi"> Jeudi</label><label class="check"><input type="checkbox" name="availability" value="Vendredi"> Vendredi</label><label class="check"><input type="checkbox" name="availability" value="Samedi"> Samedi</label><label class="check"><input type="checkbox" name="availability" value="Dimanche"> Dimanche</label></div></fieldset><div class="notice" id="veganQuiz"><strong>Quelques connaissances essentielles</strong><p>Pour respecter les convictions des personnes hospitalisées, vérifions ensemble deux bases de l’alimentation végane.</p>
 <fieldset style="border:0;padding:0;margin:12px 0"><legend>1. Des pâtes préparées avec du beurre de vache constituent un plat végane.</legend><label class="check"><input type="radio" name="veganQ1" value="vrai" required onchange="checkVeganQuiz()"> Vrai</label><label class="check"><input type="radio" name="veganQ1" value="faux" onchange="checkVeganQuiz()"> Faux</label><p id="veganFeedback1" role="status"></p></fieldset>
 <fieldset style="border:0;padding:0;margin:12px 0"><legend>2. Une salade de fruits contenant du miel est un dessert végane.</legend><label class="check"><input type="radio" name="veganQ2" value="vrai" required onchange="checkVeganQuiz()"> Vrai</label><label class="check"><input type="radio" name="veganQ2" value="faux" onchange="checkVeganQuiz()"> Faux</label><p id="veganFeedback2" role="status"></p></fieldset><p id="veganQuizStatus" role="status">Les deux bonnes réponses sont nécessaires pour poursuivre l’inscription.</p><p>Une alimentation végane exclut les ingrédients d’origine animale, notamment la viande, le poisson, les œufs, les produits laitiers, le miel et la gélatine animale. Vérifie la composition des produits.</p></div>
-    <div class="notice" style="background:#eaf3ed;color:#244b35"><strong>Prenez aussi soin de vous</strong><p>L'entraide ne doit jamais se faire au détriment de celui qui aide. Respectez votre budget, votre énergie et vos disponibilités. Vous n'avez pas à vous priver pour aider quelqu'un.</p><label class="check"><input type="checkbox" required> Je comprends qu'il s'agit d'un engagement volontaire, sans obligation d'accepter une demande.</label><label class="check"><input type="checkbox" required> Je veille à subvenir à mes propres besoins avant ceux d'autrui et à ne pas me mettre en difficulté pour apporter mon aide.</label></div>
-    <div class="actions"><button class="primary" type="submit">Valider (simulation)</button></div>
+    <div class="notice" style="background:#eaf3ed;color:#244b35"><strong>Prenez aussi soin de vous</strong><p>L'entraide ne doit jamais se faire au détriment de celui qui aide. Respectez votre budget, votre énergie et vos disponibilités. Vous n'avez pas à vous priver pour aider quelqu'un.</p><label class="check"><input type="checkbox" id="voluntary" required> Je comprends qu'il s'agit d'un engagement volontaire, sans obligation d'accepter une demande.</label><label class="check"><input type="checkbox" id="financial" required> Je veille à subvenir à mes propres besoins avant ceux d'autrui et à ne pas me mettre en difficulté pour apporter mon aide.</label></div>
+    <div class="notice" id="privacyNotice">
+<strong>Confidentialité de la préinscription</strong>
+<p>Le prénom ou pseudo, l'e-mail, les zones d'entraide, les disponibilités, les types d'aide et les consentements servent uniquement à gérer ta préinscription et, lorsque la mise en relation sera prête, à te prévenir des demandes compatibles. La réussite du questionnaire est enregistrée, pas le détail des réponses. Ces données peuvent révéler tes convictions alimentaires. Ne saisis ni adresse de domicile précise ni information médicale.</p>
+<p>Les préinscriptions non confirmées expirent après 24 heures et les préinscriptions confirmées après 12 mois au maximum dans cette bêta. Tu peux supprimer ton inscription et tes zones grâce au lien privé reçu par e-mail. La suppression intervient dans la base active ; les sauvegardes et journaux techniques des prestataires peuvent avoir leurs propres délais.</p>
+<p>Cloudflare héberge le serveur et la base D1 (juridiction UE) et assure la vérification antispam. Brevo reçoit ton adresse e-mail pour envoyer la confirmation et, ultérieurement, les notifications. GitHub héberge la page. Ces services peuvent traiter des données techniques de connexion. Aucune donnée médicale n’est transmise par les formulaires de simulation.</p>
+<p id="privacyController">Test privé : responsable et contact à préciser avant l'ouverture au public.</p>
+<p>Tu peux retirer ton accord en supprimant ta préinscription. Tu peux demander l'accès, la rectification, la suppression ou la limitation de tes données et exercer tes autres droits applicables auprès du contact indiqué. Tu peux aussi saisir l'autorité compétente en matière de protection des données.</p>
+<label class="check"><input id="privacy" type="checkbox" required> J'ai lu cette notice et je consens explicitement au traitement des données de ma préinscription, y compris les éventuelles informations révélant mes convictions alimentaires, pour les finalités indiquées.</label>
+<label class="check"><input id="notifications" type="checkbox" required> J'accepte de recevoir les e-mails liés à mon inscription et, lorsque la fonctionnalité sera disponible, aux demandes d'aide dans mes zones.</label></div>
+<div id="captchaMount" aria-label="Vérification antispam"></div>
+<div class="actions"><button id="registerButton" class="primary" type="submit" disabled>Me préinscrire</button></div>
   </form>
-  <details id="incoming" style="margin-top:20px"><summary style="cursor:pointer;font-weight:600">Voir un exemple de demande reçue (repas maison ou autre aide)</summary><div class="notice"><strong>Exemple fictif de demande reçue</strong><div class="notice" id="allergyCard" style="border-color:#b84a4a;color:#842626"><strong>Allergies alimentaires</strong><p id="shownAllergy">Ail</p></div><div class="notice"><strong>Restrictions alimentaires prescrites par l’équipe soignante</strong><p id="shownMedical">Aucune restriction médicale supplémentaire signalée.</p></div><p id="shownHome">Repas faits maison : acceptés.</p><p id="shownDetails">Exemple : repas complet, budget 15 CHF.</p></div><div class="notice"><strong>Avant toute aide</strong><p>Ne proposez pas votre aide si vous êtes malade ou présentez des symptômes grippaux ou digestifs. Vérifiez les allergies, les restrictions, les ingrédients, les dates limites et la conservation des produits. Si les informations médicales sont inconnues, clarifiez-les avant de fournir des aliments. Respectez les règles de l’hôpital.</p></div><aside id="helperHygiene" class="notice" style="background:#fffaf0;color:#59451e;border-color:#e7c98b">
+  <details id="incoming" style="margin-top:20px"><summary style="cursor:pointer;font-weight:600">Voir un exemple de demande reçue (repas maison ou autre aide)</summary><div class="notice"><strong>Exemple fictif de demande reçue</strong><div class="notice" id="allergyCard" style="border-color:#b84a4a;color:#842626"><strong>Allergies alimentaires</strong><p id="shownAllergy">Ail</p></div><div class="notice"><strong>Restrictions alimentaires prescrites par l’équipe soignante</strong><p id="shownMedical">Aucune restriction médicale supplémentaire signalée.</p></div><p id="shownHome">Repas faits maison : acceptés.</p><p id="shownDetails">Exemple : repas complet, budget à discuter.</p></div><div class="notice"><strong>Avant toute aide</strong><p>Ne proposez pas votre aide si vous êtes malade ou présentez des symptômes grippaux ou digestifs. Vérifiez les allergies, les restrictions, les ingrédients, les dates limites et la conservation des produits. Si les informations médicales sont inconnues, clarifiez-les avant de fournir des aliments. Respectez les règles de l’hôpital.</p></div><aside id="helperHygiene" class="notice" style="background:#fffaf0;color:#59451e;border-color:#e7c98b">
 <strong>Quelques précautions pour les repas faits maison</strong>
 <p>Un repas préparé chez soi est un geste de solidarité, jamais une obligation.</p>
 <ul>
@@ -109,10 +123,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:32px}
 <p>Vous êtes libre de proposer des produits emballés plutôt qu'un repas maison, ou de ne pas répondre à la demande.</p>
 <a href="https://www.anses.fr/fr/dossier/hygiene-dans-la-cuisine-bonnes-pratiques" target="_blank" rel="noopener">Conseils d'hygiène de l'ANSES</a>
 </aside><div class="notice" style="background:#eaf3ed;color:#244b35"><strong>Votre bien-être compte aussi.</strong><p>Respectez votre budget, votre énergie et vos disponibilités. Vous pouvez refuser cette demande sans culpabiliser et sans avoir à vous justifier.</p><p>Vous n'avez pas à offrir le repas ni à prendre en charge les dépenses de la personne hospitalisée.</p></div><div class="actions"><button class="primary" type="button" onclick="decision(true)">Je propose mon aide</button><button class="secondary" type="button" onclick="decision(false)">Je passe cette demande</button></div><p id="decisionStatus" role="status"></p><div id="chat" hidden class="notice"><strong>Chat privé — simulation locale</strong><p>Allergies : <span id="chatAllergy">Ail</span></p><p id="chatMedical"></p><p>Personne hospitalisée (simulation) : Bonjour, merci pour votre proposition !</p><div id="messages" aria-live="polite"></div><label for="message">Votre message fictif</label><input id="message" autocomplete="off"><button class="secondary" type="button" onclick="sendMessage()">Envoyer (simulation)</button></div></details>
-  <div class="result" id="volunteerResult">Merci ! Dans la vraie application, ton inscription sera enregistrée et tu pourras choisir les demandes auxquelles tu souhaites répondre.</div>
+  <div class="result" id="volunteerResult" role="status"></div>
 </section>
 
 <section id="request" class="panel">
+<p class="notice"><strong>Simulation uniquement.</strong> Aucune demande n’est envoyée. N’utilise pas de données réelles.</p>
   <button class="back" onclick="show('home')">← Retour à l'accueil</button>
   <h2>Demander de l'aide</h2>
   <p class="intro">Quelques informations pour trouver un ou une volontaire à proximité. Tu peux laisser les champs facultatifs vides.</p>
@@ -130,13 +145,14 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:32px}
     <p class="intro">Indique les restrictions communiquées par ton équipe soignante. Tu pourras aussi en discuter avec la personne qui propose son aide.</p><p id="medicalHint" hidden class="notice">Demande les précisions à l’équipe soignante avant toute aide alimentaire et transmets-les à la personne volontaire.</p><label class="check"><input type="checkbox" id="bio"> J'accepte les produits bio uniquement.</label>
     <label class="check"><input type="checkbox" id="homeCooked" onchange="document.getElementById('hygiene').hidden=!this.checked"> J'accepte les plats préparés maison.</label><aside id="hygiene" class="notice" hidden style="background:#fffaf0;color:#59451e;border-color:#e7c98b"><strong>À propos des repas faits maison</strong><p>Les personnes qui proposent leur aide recevront un rappel : repas frais préparé le jour même, sans restes, absence de symptômes de maladie, double vérification des allergies et restrictions, hygiène et transport adaptés.</p><p>Personne n'est tenu de cuisiner. Ces précautions ne constituent pas une garantie de sécurité alimentaire. Vérifiez ensemble les ingrédients et les consignes de votre hôpital.</p></aside>
     <label class="check"><input type="checkbox" id="hot"> J'ai besoin d'un plat chaud.</label>
-    <label for="budget">Budget ou modalités de règlement souhaitées</label><input id="budget" placeholder="Ex. : 15 €, 15 CHF, don bienvenu, besoin d'un repas offert…">
+    <label for="budget">Budget ou modalités de règlement souhaitées</label><input id="budget" placeholder="Ex. : remboursement des courses, budget limité, aide offerte si possible…">
     <label for="details">Autres précisions (facultatif)</label><textarea id="details" placeholder="Type de repas souhaité, petit mot, modalités de remise…"></textarea>
     <p class="notice">Vérifie auprès de l’équipe soignante si les repas extérieurs sont autorisés et, si nécessaire, comment les conserver au frais. Tous les aliments et boissons doivent être véganes.</p><div class="actions"><button class="primary" type="submit">Envoyer (simulation)</button></div>
   </form>
   <div class="result" id="requestResult">Ta demande est prête ! Dans la vraie application, elle sera proposée aux volontaires compatibles avec la distance choisie. Cette démonstration ne l'envoie à personne.<div class="notice"><strong>Recherche géographique simulée</strong><p>Exemple : une personne volontaire à 8 km, avec un rayon de 20 km, recevrait une notification. Aucun calcul réel n’est effectué.</p><strong>Aperçu de l’e-mail fictif</strong><p>Une demande d’entraide a été publiée dans votre zone. Vous êtes libre de répondre ou non. Aucun achat ni déplacement réel n’est nécessaire.</p><button class="primary" type="button" onclick="openIncoming()">Consulter la demande comme volontaire</button></div></div>
 </section>
 <section id="quick" class="panel">
+<p class="notice"><strong>Simulation uniquement.</strong> Aucune demande n’est envoyée. N’utilise pas de données réelles.</p>
 <button class="back" onclick="show('home')">← Retour à l'accueil</button><h2>J'ai besoin d'un petit coup de main</h2><p class="intro">Une première rencontre peut suffire. Ce parcours ne garantit pas une aide immédiate et ne remplace pas l’équipe soignante.</p>
 <form autocomplete="off" onsubmit="quickDemo(event)">
 <fieldset style="border:0;padding:0"><legend><strong>Qu'est-ce qui pourrait te faire du bien ?</strong></legend>
@@ -152,17 +168,18 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:32px}
 <p class="notice">Vérifie que les aliments extérieurs et les visites sont autorisés. Discute des modalités, du budget et des besoins dans le chat. Aucune obligation de donner ou de payer pour autrui.</p>
 <button class="primary" type="submit">Demander un petit coup de main (simulation)</button><p id="quickError" role="status"></p></form>
 <div class="result" id="quickResult">Demande fictive prête. Dans la future application, les volontaires à proximité pourront recevoir une notification. Aucun message réel n’est envoyé.<div class="actions"><button class="primary" onclick="openIncoming()">Consulter la demande comme volontaire</button></div></div></section>
-<section class="notice" style="margin-top:24px"><h2 style="font-size:18px;color:var(--ink);margin-top:0">Construisons cette application ensemble</h2><p>Une suggestion, une difficulté rencontrée ou une idée d'amélioration ? Vos retours sont précieux pour faire évoluer cette plateforme d'entraide.</p><p>Partagez vos impressions directement en commentaire de la publication dédiée dans le groupe Facebook « Pour un véganisme populaire ». Merci de ne pas publier de données personnelles ou médicales.</p><a href="https://www.facebook.com/photo?fbid=10243776014917537&amp;set=gm.30059846313638811&amp;idorvanity=2252664794783670&amp;locale=fr_FR" target="_blank" rel="noopener noreferrer" class="primary" style="display:inline-block;border-radius:11px;padding:12px 17px;font-weight:600;text-decoration:none">Donner mon avis sur Facebook</a><p>Merci de participer à la construction de ce projet communautaire. 🌱</p></section><footer>Entraide végane à l'hôpital · France, Suisse, Belgique et Luxembourg · V7</footer>
+<section id="accountLink" class="panel"><button class="back" onclick="show('home')">← Retour à l'accueil</button><h2 id="accountTitle"></h2><p id="accountIntro"></p><button type="button" class="primary" id="accountButton">Confirmer</button><p id="accountStatus" role="status"></p></section>
+<section class="notice" style="margin-top:24px"><h2 style="font-size:18px;color:var(--ink);margin-top:0">Construisons cette application ensemble</h2><p>Une suggestion, une difficulté rencontrée ou une idée d'amélioration ? Vos retours sont précieux pour faire évoluer cette plateforme d'entraide.</p><p>Partagez vos impressions directement en commentaire de la publication dédiée dans le groupe Facebook « Pour un véganisme populaire ». Merci de ne pas publier de données personnelles ou médicales.</p><a href="https://www.facebook.com/photo?fbid=10243776014917537&amp;set=gm.30059846313638811&amp;idorvanity=2252664794783670&amp;locale=fr_FR" target="_blank" rel="noopener noreferrer" class="primary" style="display:inline-block;border-radius:11px;padding:12px 17px;font-weight:600;text-decoration:none">Donner mon avis sur Facebook</a><p>Merci de participer à la construction de ce projet communautaire. 🌱</p></section><footer>Entraide végane à l'hôpital · France, Suisse, Belgique et Luxembourg · V8</footer>
 </main>
 <script>
 function show(which){
   document.getElementById('home').style.display=which==='home'?'block':'none';
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-  if(which!=='home'){document.getElementById(which).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+  if(which!=='home'){document.getElementById(which).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});} if(which==='volunteer')loadRegistration();
 }
 const el=id=>document.getElementById(id);
 function toggleDetail(id){const t=el(id+'Detail'),on=el(id).value==='yes';t.hidden=!on;t.disabled=!on;t.required=on;const h=el(id+'Hint');if(h)h.hidden=el(id).value!=='unknown';}
-function demo(e,id){e.preventDefault();if(id==='volunteerResult'&&!checkVeganQuiz()){el('veganQuiz').scrollIntoView({behavior:'smooth'});return;}el(id).style.display='block';if(id==='requestResult'){
+function demo(e,id){e.preventDefault();el(id).style.display='block';if(id==='requestResult'){
 const a=el('allergy').value,m=el('medical').value;
 el('shownAllergy').textContent=a==='yes'?el('allergyDetail').value:a==='none'?'Aucune allergie connue':'Information inconnue — à clarifier avant toute préparation';
 el('shownMedical').textContent=m==='yes'?el('medicalDetail').value:m==='none'?'Aucune restriction médicale supplémentaire signalée.':'Information inconnue — à clarifier avec l’équipe soignante';
@@ -179,12 +196,82 @@ function checkVeganQuiz(){
  return ok;
 }
 let zoneCount=0;
-function addZone(){const n=++zoneCount;const d=document.createElement('fieldset');d.className='notice';d.innerHTML=`<legend>Zone supplémentaire</legend><label for="zone${n}">Ville, quartier ou établissement</label><input id="zone${n}" required><div class="grid"><div><label for="country${n}">Pays</label><select id="country${n}"><option>Suisse</option><option>France</option><option>Belgique</option><option>Luxembourg</option></select></div><div><label for="radius${n}">Distance maximale</label><select id="radius${n}">${[5,10,20,35,50,100].map(x=>`<option>${x} km</option>`).join('')}</select></div></div><button type="button" class="secondary" style="margin-top:10px">Retirer cette zone</button>`;d.querySelector('button').onclick=()=>d.remove();el('extraZones').append(d);}
+function addZone(){if(el('extraZones').children.length>=4){alert('Cinq zones maximum pendant la bêta.');return;}const n=++zoneCount;const d=document.createElement('fieldset');d.className='notice';d.innerHTML=`<legend>Zone supplémentaire</legend><label for="zone${n}">Ville, quartier ou établissement</label><input id="zone${n}" maxlength="120" required><div class="grid"><div><label for="country${n}">Pays</label><select id="country${n}"><option>Suisse</option><option>France</option><option>Belgique</option><option>Luxembourg</option></select></div><div><label for="radius${n}">Distance maximale</label><select id="radius${n}">${[5,10,20,35,50,100].map(x=>`<option>${x} km</option>`).join('')}</select></div></div><button type="button" class="secondary" style="margin-top:10px">Retirer cette zone</button>`;d.querySelector('button').onclick=()=>d.remove();el('extraZones').append(d);}
 function quickDemo(e){e.preventDefault();const needs=[...document.querySelectorAll('input[name="quickNeed"]:checked')].map(x=>x.value);if(!needs.length){el('quickError').textContent='Choisis au moins une possibilité.';el('quickResult').style.display='none';return;}el('quickError').textContent='';const a=el('qallergy').value,m=el('qmedical').value;el('shownAllergy').textContent=a==='yes'?el('qallergyDetail').value:a==='none'?'Aucune allergie connue':'Information inconnue — à clarifier avant toute aide alimentaire';el('shownMedical').textContent=m==='yes'?el('qmedicalDetail').value:m==='none'?'Aucune restriction médicale supplémentaire signalée.':'Information inconnue — à clarifier avec l’équipe soignante';el('shownHome').textContent='Repas maison : non demandés dans ce parcours.';el('helperHygiene').hidden=true;el('shownDetails').textContent='Petit coup de main : '+needs.join(' · ')+' · '+el('qhospital').value+' · Modalités à discuter ensemble.';el('chat').hidden=true;el('messages').replaceChildren();el('decisionStatus').textContent='';el('quickResult').style.display='block';}
 function openIncoming(){show('volunteer');el('incoming').open=true;el('incoming').scrollIntoView({behavior:'smooth'});}
 function decision(yes){el('decisionStatus').textContent=yes?'Aide acceptée (simulation).':'Demande passée. Vous n’avez pas à vous justifier.';el('chat').hidden=!yes;el('chatAllergy').textContent=el('shownAllergy').textContent;el('chatMedical').textContent='Restrictions prescrites par l’équipe soignante : '+el('shownMedical').textContent;}
 function sendMessage(){const f=el('message');if(!f.value.trim())return;const p=document.createElement('p');p.textContent='Vous : '+f.value;el('messages').append(p);f.value='';}
 
+const API="https://entraide-vegan-api.tvouillamoz.workers.dev";
+const PUBLIC_SITE_KEY="0x4AAAAAAG1v5kYkigdYH1l6";
+let captchaToken="", widgetId=null, registrationConfig=null, captchaLoading=false;
+async function api(path,body){
+  const response=await fetch(API+path,body===undefined?{cache:"no-store",credentials:"omit"}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),credentials:"omit",cache:"no-store"});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.message||"Service temporairement indisponible.");
+  return data;
+}
+async function loadRegistration(){
+  if(registrationConfig && registrationConfig.mode!=="closed")return;
+  try{
+    registrationConfig=await api("/config");
+    const m=registrationConfig.mode;
+    el("registrationMode").textContent=m==="public"?"Les préinscriptions sont ouvertes. Une confirmation par e-mail est nécessaire.":m==="test"?"Test privé : seule l’adresse e-mail de test autorisée par le projet peut être utilisée. Utilise des données fictives pour le reste.":"Les préinscriptions sont temporairement fermées.";
+    if(m==="public")el("privacyController").textContent="Responsable du traitement : "+registrationConfig.controller+". Contact : "+registrationConfig.contact+".";
+    if(m==="closed")return;
+    if(!captchaLoading && widgetId===null){
+      captchaLoading=true;
+      const script=document.createElement("script");
+      script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async=true;
+      script.onload=()=>{
+        try{
+          widgetId=window.turnstile.render("#captchaMount",{sitekey:PUBLIC_SITE_KEY,action:"register",callback:token=>{captchaToken=token;el("registerButton").disabled=false;}, "expired-callback":()=>{captchaToken="";el("registerButton").disabled=true;}, "error-callback":()=>{captchaToken="";el("registerButton").disabled=true;el("registrationMode").textContent="Vérification antispam indisponible. Recharge la page pour réessayer.";}});
+        }catch{el("registrationMode").textContent="Vérification antispam indisponible. Recharge la page.";}
+      };
+      script.onerror=()=>{el("registrationMode").textContent="Vérification antispam indisponible. Recharge la page."};
+      document.head.append(script);
+    }
+  }catch{el("registrationMode").textContent="Le serveur est momentanément inaccessible. Réessaie plus tard.";}
+}
+const selectedValues=name=>[...document.querySelectorAll('input[name="'+name+'"]:checked')].map(x=>x.value);
+async function registerVolunteer(e){
+  e.preventDefault();
+  if(!checkVeganQuiz()){el("veganQuiz").scrollIntoView({behavior:"smooth"});return;}
+  if(!captchaToken || !registrationConfig || registrationConfig.mode==="closed")return;
+  let zones=[{location:el("vaddress").value,country:el("vcountry").value,radius:parseInt(el("vradius").value,10)}];
+  for(const z of el("extraZones").children){
+    const fields=z.querySelectorAll("input,select");
+    zones.push({location:fields[0].value,country:fields[1].value,radius:parseInt(fields[2].value,10)});
+  }
+  const payload={email:el("vemail").value.trim(),displayName:el("vname").value,availability:selectedValues("availability"),helpTypes:selectedValues("helpType"),zones,quiz1:selectedValues("veganQ1")[0],quiz2:selectedValues("veganQ2")[0],voluntary:el("voluntary").checked,financial:el("financial").checked,notifications:el("notifications").checked,privacy:el("privacy").checked,policy:registrationConfig.policy,turnstileToken:captchaToken};
+  el("registerButton").disabled=true;
+  el("volunteerResult").style.display="block";el("volunteerResult").textContent="Envoi en cours…";
+  try{
+    const result=await api("/register",payload);
+    el("volunteerResult").textContent=result.message;
+    el("volunteerForm").reset();el("extraZones").replaceChildren();
+    el("veganFeedback1").textContent="";el("veganFeedback2").textContent="";
+    el("veganQuizStatus").textContent="Les deux bonnes réponses sont nécessaires pour poursuivre l’inscription.";
+  }catch(ex){el("volunteerResult").textContent=ex.message||"Service temporairement indisponible.";}
+  finally{captchaToken="";if(window.turnstile && widgetId!==null)window.turnstile.reset(widgetId);el("volunteerResult").scrollIntoView({behavior:"smooth"});}
+}
+const accountMatch=location.hash.match(/^#(confirm|unsubscribe)=([a-f0-9]{64})$/);
+if(accountMatch){
+  // Le fragment n'est pas envoyé à GitHub ni conservé dans l'adresse affichée.
+  history.replaceState(null,"",location.pathname+location.search);
+  const action=accountMatch[1], token=accountMatch[2];
+  const isConfirm=action==="confirm";
+  show("accountLink");
+  el("accountTitle").textContent=isConfirm?"Confirmer ma préinscription":"Supprimer ma préinscription";
+  el("accountIntro").textContent=isConfirm?"Clique pour confirmer que cette adresse e-mail t’appartient.":"Cette action supprimera ta préinscription et toutes tes zones d’entraide.";
+  el("accountButton").textContent=isConfirm?"Confirmer mon adresse":"Supprimer mon inscription";
+  el("accountButton").onclick=async()=>{
+    el("accountButton").disabled=true;
+    try{const result=await api("/"+action,{token});el("accountStatus").textContent=result.message;el("accountButton").hidden=true;}
+    catch(e){el("accountStatus").textContent=e.message;el("accountButton").disabled=false;}
+  };
+}
 </script>
 </body>
 </html>
