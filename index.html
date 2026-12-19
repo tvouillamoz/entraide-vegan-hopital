@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Entraide végane à l'hôpital — Bêta V8.3</title>
+<title>Entraide végane à l'hôpital — Bêta V8.4</title>
 <style>
 :root{--ink:#24332c;--muted:#68766f;--green:#28684d;--green2:#eaf3ed;--line:#e1e8e3;--paper:#fbfcfa;--white:#fff}
 *{box-sizing:border-box}
@@ -50,11 +50,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <main>
 <header>
   <div class="mark" aria-hidden="true">🌱</div>
-  <div class="pill">Version 8.3 · BÊTA</div>
+  <div class="pill">Version 8.4 · BÊTA</div>
   <h1>Entraide végane<br>à l’hôpital</h1>
   <p class="lead">Un repas végane, un peu de réconfort et de solidarité pendant une hospitalisation.</p>
 </header>
-<div class="notice"><strong>Phase de préinscription des volontaires</strong><p>Les parcours de démonstration restent en simulation. Un test privé permet d’enregistrer une demande fictive avec confirmation par e-mail, sans contacter de volontaire. Les préinscriptions publiques ne sont pas encore ouvertes. Aucune aide immédiate n’est garantie.</p><p>Préinscriptions limitées à la Suisse. Les autres pays ne sont pas encore ouverts.</p></div>
+<div class="notice"><strong>Phase de préinscription des volontaires</strong><p>Les demandes sont en test privé avec des données fictives, une confirmation par e-mail et une invitation de test facultative. Les anciens parcours de démonstration restent accessibles séparément. Les préinscriptions publiques ne sont pas encore ouvertes. Aucune aide immédiate n’est garantie.</p><p>Préinscriptions limitées à la Suisse. Les autres pays ne sont pas encore ouverts.</p></div>
 
 <section id="home">
 <div class="notice"><strong>Une rencontre, pas une commande</strong><p>Cette plateforme facilite le premier contact. Même une aide modeste et ponctuelle compte. Aucun engagement dans la durée : une fois en contact, vous êtes libres de vous organiser ensemble selon vos besoins, vos moyens et vos disponibilités.</p><p>Tous les aliments et boissons proposés doivent être véganes.</p></div>
@@ -64,12 +64,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
       <strong>Je m'inscris pour apporter mon aide</strong>
       <small>Me préinscrire pour proposer un coup de main.</small>
     </button>
-    <button class="choice" onclick="show('request')">
+    <button class="choice" onclick="openRequestTest('standard')">
       <span class="symbol">💚</span>
       <strong>J'ai besoin d'une aide</strong>
-      <small>Essayer le parcours de demande (simulation).</small>
+      <small>Tester une demande fictive (test privé).</small>
     </button>
-    <button class="choice" onclick="show('quick')"><span class="symbol">☕</span><strong>J'ai besoin d'un petit coup de main</strong><small>Essayer le parcours simplifié (simulation).</small></button>
+    <button class="choice" onclick="openRequestTest('quick')"><span class="symbol">☕</span><strong>J'ai besoin d'un petit coup de main</strong><small>Tester le parcours simplifié (test privé).</small></button>
   </div>
 </section>
 
@@ -170,9 +170,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <button class="primary" type="submit">Demander un petit coup de main (simulation)</button><p id="quickError" role="status"></p></form>
 <div class="result" id="quickResult">Demande fictive prête. Dans la future application, les volontaires à proximité pourront recevoir une notification. Aucun message réel n’est envoyé.<div class="actions"><button class="primary" onclick="openIncoming()">Consulter la demande comme volontaire</button></div></div></section>
 <section id="requestTest" class="panel">
-  <button type="button" class="back" onclick="show(requestKind==='quick'?'quick':'request')">← Retour à la simulation</button>
+  <button type="button" class="back" onclick="show('home')">← Retour à l’accueil</button>
   <h2 id="requestTestTitle">Tester une demande d’aide</h2>
-  <p class="intro">Essai privé avec confirmation par e-mail. Aucun volontaire ne sera contacté.</p>
+  <p class="intro">Essai privé avec confirmation par e-mail. Aucun volontaire ne sera contacté automatiquement.</p>
   <p class="notice" id="requestTestMode" role="status">Vérification de la disponibilité du test…</p>
   <form id="requestTestForm" autocomplete="off" onsubmit="submitHelpTest(event)" hidden>
     <label for="requestTestName">Prénom ou pseudo fictif</label><input id="requestTestName" maxlength="80" required placeholder="Ex. : Test V8.2">
@@ -222,9 +222,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <div class="notice">
       <strong>Confidentialité du test de demande</strong>
       <p>L’e-mail, le pseudo, l’établissement, les besoins, les allergies et les restrictions sont chiffrés par le serveur avant leur stockage dans D1. La commune, ses coordonnées de référence, l’état et les dates de la demande servent au rapprochement et à l’expiration. Une empreinte calculée à partir de l’e-mail empêche les demandes doubles.</p>
-      <p>Dans cette version, seule la personne disposant du lien privé d’accès pourra consulter sa demande après confirmation de l’e-mail. Un calcul de proximité indique seulement combien de volontaires de test sont géographiquement compatibles, sans révéler leur identité ni leur zone. Aucune demande n’est publiée et aucun volontaire n’est notifié.</p>
+      <p>Dans cette version, seule la personne disposant du lien privé d’accès pourra consulter sa demande après confirmation de l’e-mail. Un calcul de proximité indique seulement combien de volontaires de test sont géographiquement compatibles, sans révéler leur identité ni leur zone. Aucune demande n’est publiée. Après confirmation, un bouton distinct permet de déclencher une invitation fictive au volontaire de test. Cette invitation ne contient aucune information personnelle ou médicale de la demande. Seules les empreintes des liens privés, la référence du profil, l’état de l’envoi, la réponse et les dates sont enregistrés pour gérer les invitations. La suppression de la demande ou de la préinscription supprime aussi les invitations associées de la base active.</p>
       <p>Les demandes non confirmées expirent après 24 heures ; les demandes confirmées après sept jours au maximum. Le lien privé permet aussi de supprimer la demande. Les sauvegardes et journaux techniques peuvent avoir leurs propres délais.</p>
-      <p>GitHub héberge la page ; Cloudflare héberge et sécurise l’API et la base D1 (juridiction UE), et assure le contrôle antispam. Le serveur transmet le nom recherché de la commune à swisstopo. Brevo reçoit l’e-mail destinataire et les liens privés de confirmation et de gestion, mais aucune allergie ni restriction. Ces services peuvent traiter des données techniques de connexion. Ne transmets jamais les liens privés à d’autres personnes.</p>
+      <p>GitHub héberge la page ; Cloudflare héberge et sécurise l’API et la base D1 (juridiction UE), et assure le contrôle antispam. Le serveur transmet le nom recherché de la commune à swisstopo. Brevo reçoit l’e-mail destinataire et les liens privés de confirmation, de gestion et d’invitation, mais aucune allergie ni restriction. Ces services peuvent traiter des données techniques de connexion. Ne transmets jamais les liens privés à d’autres personnes.</p>
       <p>Responsable : Thierry Vouillamoz. Contact de confidentialité : entraide-vegan.setback898@passinbox.com. Tu peux retirer ton accord en supprimant la demande et exercer tes droits auprès du contact indiqué. En Suisse, tu peux aussi contacter le PFPDT selon les conditions applicables.</p>
       <label class="check"><input type="checkbox" id="requestTestPrivacy" required> J’ai lu la notice et je consens explicitement au traitement des données de ce test, y compris les informations potentiellement sensibles.</label>
       <label class="check"><input type="checkbox" id="requestTestFake" required> J’utilise exclusivement des informations fictives, à l’exception de l’adresse e-mail de test autorisée.</label>
@@ -234,6 +234,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <div class="actions"><button class="primary" id="requestTestSubmit" type="submit" disabled>Enregistrer ma demande de test</button></div>
   </form>
   <div class="result" id="requestTestResult" role="status"></div>
+  <p><button type="button" class="back" onclick="show(requestKind==='quick'?'quick':'request')">Voir l’ancienne simulation (facultatif)</button></p>
 </section>
 <section id="requestAccount" class="panel">
   <button type="button" class="back" onclick="location.replace(location.pathname+location.search)">← Fermer cet espace privé</button>
@@ -252,10 +253,33 @@ button:disabled{opacity:.55;cursor:not-allowed}
       <button id="requestAccountMatch" type="button" class="secondary" hidden>Tester le rapprochement géographique</button>
       <p id="requestMatchStatus" role="status"></p>
     </div>
+    <div class="notice" id="ownerInvitationActions" hidden>
+      <strong>Invitation privée — test</strong>
+      <p>Un e-mail générique peut être envoyé à l’adresse de test du volontaire compatible. Aucune information personnelle ni médicale ne lui est communiquée. Le lien expire au maximum après 48 heures.</p>
+      <p id="ownerInvitationStatus" role="status"></p>
+      <div class="actions">
+        <button type="button" id="ownerSendInvitation" class="primary" hidden>Envoyer une invitation de test</button>
+        <button type="button" id="ownerRefreshInvitation" class="secondary">Actualiser la réponse</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="invitationAccount" class="panel">
+  <button type="button" class="back" onclick="location.replace(location.pathname+location.search)">← Fermer cet espace privé</button>
+  <h2>Invitation d’entraide — test privé</h2>
+  <p class="intro">Une demande fictive a été rapprochée de ta zone d’entraide. Aucun achat ni déplacement réel n’est nécessaire. Ce lien est privé : ne le transfère pas.</p>
+  <button type="button" class="primary" id="invitationInspect">Consulter l’invitation</button>
+  <p id="invitationReplyStatus" role="status"></p>
+  <div id="invitationResponse" hidden>
+    <div class="notice"><strong>Tu es libre de répondre ou non.</strong><p>Protège ton budget, ton énergie et tes disponibilités. Une proposition est uniquement une démonstration sans engagement. Les allergies, les restrictions et les coordonnées ne sont pas encore communiquées.</p>
+      <label class="check"><input type="checkbox" id="invitationConsent"> Je propose mon aide librement, sans obligation de la poursuivre et sans me mettre en difficulté.</label>
+      <div class="actions"><button type="button" id="invitationPropose" class="primary">Je propose mon aide (test)</button><button type="button" id="invitationDecline" class="secondary">Je passe cette invitation</button></div>
+      <p>La réponse est enregistrée pour ce test. Tu peux toujours supprimer ta préinscription avec son lien privé.</p>
+    </div>
   </div>
 </section>
 <section id="accountLink" class="panel"><button class="back" onclick="show('home')">← Retour à l'accueil</button><h2 id="accountTitle"></h2><p id="accountIntro"></p><button type="button" class="primary" id="accountButton">Confirmer</button><p id="accountStatus" role="status"></p></section>
-<section class="notice" style="margin-top:24px"><h2 style="font-size:18px;color:var(--ink);margin-top:0">Construisons cette application ensemble</h2><p>Une suggestion, une difficulté rencontrée ou une idée d'amélioration ? Vos retours sont précieux pour faire évoluer cette plateforme d'entraide.</p><p>Partagez vos impressions directement en commentaire de la publication dédiée dans le groupe Facebook « Pour un véganisme populaire ». Merci de ne pas publier de données personnelles ou médicales.</p><a href="https://www.facebook.com/photo?fbid=10243776014917537&amp;set=gm.30059846313638811&amp;idorvanity=2252664794783670&amp;locale=fr_FR" target="_blank" rel="noopener noreferrer" class="primary" style="display:inline-block;border-radius:11px;padding:12px 17px;font-weight:600;text-decoration:none">Donner mon avis sur Facebook</a><p>Merci de participer à la construction de ce projet communautaire. 🌱</p></section><footer>Entraide végane à l'hôpital · Suisse · V8.3</footer>
+<section class="notice" style="margin-top:24px"><h2 style="font-size:18px;color:var(--ink);margin-top:0">Construisons cette application ensemble</h2><p>Une suggestion, une difficulté rencontrée ou une idée d'amélioration ? Vos retours sont précieux pour faire évoluer cette plateforme d'entraide.</p><p>Partagez vos impressions directement en commentaire de la publication dédiée dans le groupe Facebook « Pour un véganisme populaire ». Merci de ne pas publier de données personnelles ou médicales.</p><a href="https://www.facebook.com/photo?fbid=10243776014917537&amp;set=gm.30059846313638811&amp;idorvanity=2252664794783670&amp;locale=fr_FR" target="_blank" rel="noopener noreferrer" class="primary" style="display:inline-block;border-radius:11px;padding:12px 17px;font-weight:600;text-decoration:none">Donner mon avis sur Facebook</a><p>Merci de participer à la construction de ce projet communautaire. 🌱</p></section><footer>Entraide végane à l'hôpital · Suisse · V8.4</footer>
 </main>
 <script>
 function show(which){
@@ -571,6 +595,9 @@ function clearOwnRequest(){
   el("requestAccountDetails").hidden=true;
   el("requestAccountMatch").hidden=true;
   el("requestMatchStatus").textContent="";
+  el("ownerInvitationActions").hidden=true;
+  el("ownerInvitationStatus").textContent="";
+  el("ownerSendInvitation").hidden=true;
   for(const id of ["privateSummary","privatePreferences","privateDetails","privateAllergy","privateMedical","privateExpiry"])el(id).textContent="";
 }
 function initRequestAccount(action,token){
@@ -578,7 +605,7 @@ function initRequestAccount(action,token){
   const confirm=action==="request-confirm";
   const button=el("requestAccountAction"),remove=el("requestAccountDelete"),status=el("requestAccountStatus");
   el("requestAccountTitle").textContent=confirm?"Confirmer ma demande de test":"Gérer ma demande de test";
-  el("requestAccountIntro").textContent=confirm?"Clique pour confirmer ton e-mail. Aucun volontaire n’est prévenu.":"Ce lien privé permet de consulter ou de supprimer ta demande. Ne le transfère pas.";
+  el("requestAccountIntro").textContent=confirm?"Clique pour confirmer ton e-mail. Aucun volontaire n’est prévenu automatiquement.":"Ce lien privé permet de consulter ou de supprimer ta demande. Ne le transfère pas.";
   button.textContent=confirm?"Confirmer ma demande":"Consulter ma demande";
   remove.hidden=confirm;
   let busy=false;
@@ -589,7 +616,7 @@ function initRequestAccount(action,token){
       const result=await api(confirm?"/request-confirm":"/request-view",{token});
       status.textContent=result.message||(result.status==="open"?"Demande confirmée. Aucun volontaire n’est encore contacté.":"");
       if(confirm){button.hidden=true;}
-      else if(result.status==="open"){showOwnRequest(result);}
+      else if(result.status==="open"){showOwnRequest(result);await loadOwnerInvitations(token);}
     }catch(ex){status.textContent=ex.message||"Service indisponible.";}
     finally{busy=false;button.disabled=false;remove.disabled=false;}
   };
@@ -607,6 +634,21 @@ function initRequestAccount(action,token){
     }catch(ex){matchStatus.textContent=ex.message||"Calcul indisponible.";}
     finally{busy=false;matchButton.disabled=false;button.disabled=false;remove.disabled=false;}
   };
+  const sendInvite=el("ownerSendInvitation"), refreshInvite=el("ownerRefreshInvitation");
+  async function handleInvites(send){
+    if(busy||confirm)return;
+    if(send&&!window.confirm("Envoyer un e-mail générique au volontaire de test compatible ? Aucune donnée personnelle ni médicale ne sera transmise."))return;
+    busy=true;sendInvite.disabled=true;refreshInvite.disabled=true;button.disabled=true;remove.disabled=true;
+    el("ownerInvitationStatus").textContent=send?"Envoi de test en cours…":"Vérification en cours…";
+    try{
+      renderOwnerInvitations(await api(send?"/request-invite":"/request-invitation-status",send?{token,consent:true}:{token}));
+    }catch(ex){
+      el("ownerInvitationStatus").textContent=ex.message||"Service indisponible.";
+      if(send)sendInvite.hidden=true;
+    }finally{busy=false;sendInvite.disabled=false;refreshInvite.disabled=false;button.disabled=false;remove.disabled=false;}
+  }
+  sendInvite.onclick=()=>handleInvites(true);
+  refreshInvite.onclick=()=>handleInvites(false);
   remove.onclick=async()=>{
     if(busy||!window.confirm("Supprimer cette demande et ses informations privées ?"))return;
     busy=true;button.disabled=true;remove.disabled=true;clearOwnRequest();
@@ -617,12 +659,73 @@ function initRequestAccount(action,token){
     finally{busy=false;button.disabled=false;remove.disabled=false;}
   };
 }
+function renderOwnerInvitations(result){
+  const states=result.invitations;
+  if(!Array.isArray(states)||states.some(s=>!["reserved","uncertain","pending","proposed","declined","expired"].includes(s)))throw Error("État indisponible.");
+  const messages={
+    reserved:"Envoi réservé, confirmation en attente. Aucun renvoi automatique.",
+    uncertain:"Envoi non confirmé. Aucun renvoi automatique.",
+    pending:"Invitation envoyée au volontaire de test. Réponse en attente.",
+    proposed:"Une personne volontaire a proposé son aide (test). L’acceptation et le partage des coordonnées seront ajoutés à la prochaine étape.",
+    declined:"La personne volontaire a passé l’invitation. Elle n’a pas à se justifier.",
+    expired:"L’invitation a expiré. Aucun renvoi automatique."
+  };
+  el("ownerInvitationStatus").textContent=states.length?states.map(s=>messages[s]).join(" "):"Aucune invitation envoyée pour cette demande.";
+  el("ownerSendInvitation").hidden=states.length!==0;
+}
+async function loadOwnerInvitations(token){
+  el("ownerInvitationActions").hidden=true;
+  el("ownerInvitationStatus").textContent="";
+  el("ownerSendInvitation").hidden=true;
+  try{
+    const cfg=await api("/request-config");
+    if(cfg.invitationMode!=="test")return;
+    el("ownerInvitationActions").hidden=false;
+    renderOwnerInvitations(await api("/request-invitation-status",{token}));
+  }catch(ex){
+    el("ownerInvitationActions").hidden=false;
+    el("ownerInvitationStatus").textContent=ex.message||"État des invitations indisponible.";
+  }
+}
+function initInvitation(token){
+  show("invitationAccount");
+  const inspect=el("invitationInspect"),yes=el("invitationPropose"),no=el("invitationDecline"),consent=el("invitationConsent"),status=el("invitationReplyStatus");
+  let busy=false;
+  function render(result){
+    if(!["pending","proposed","declined"].includes(result.status))throw Error("Invitation indisponible.");
+    const pending=result.status==="pending";
+    el("invitationResponse").hidden=!pending;
+    status.textContent=pending?"Invitation de test disponible. Aucune information personnelle ou médicale n’est accessible à ce stade.":result.status==="proposed"?"Proposition d’aide enregistrée. Elle ne t’engage à aucun achat, déplacement ou suivi. Aucun contact personnel n’est encore transmis.":"Invitation passée. Merci d’avoir pris le temps de répondre.";
+    inspect.textContent="Actualiser l’invitation";
+  }
+  async function run(path,payload){
+    if(busy)return;
+    busy=true;inspect.disabled=true;yes.disabled=true;no.disabled=true;
+    el("invitationResponse").hidden=true;
+    status.textContent="Vérification en cours…";
+    try{render(await api(path,payload));}
+    catch(ex){status.textContent=ex.message||"Invitation indisponible.";}
+    finally{busy=false;inspect.disabled=false;yes.disabled=false;no.disabled=false;}
+  }
+  inspect.onclick=()=>run("/invitation-view",{token});
+  yes.onclick=()=>{
+    if(!consent.checked){status.textContent="Coche la case pour confirmer le caractère volontaire de ta proposition.";return;}
+    return run("/invitation-respond",{token,response:"proposed",voluntary:true});
+  };
+  no.onclick=()=>run("/invitation-respond",{token,response:"declined"});
+}
+
 setupMunicipality(el("requestTestMunicipality"));
 
 const requestAccountMatch=location.hash.match(/^#(request-confirm|request-access)=([a-f0-9]{64})$/);
 if(requestAccountMatch){
   history.replaceState(null,"",location.pathname+location.search);
   initRequestAccount(requestAccountMatch[1],requestAccountMatch[2]);
+}
+const invitationMatch=location.hash.match(/^#invitation=([a-f0-9]{64})$/);
+if(invitationMatch){
+  history.replaceState(null,"",location.pathname+location.search);
+  initInvitation(invitationMatch[1]);
 }
 const accountMatch=location.hash.match(/^#(confirm|unsubscribe)=([a-f0-9]{64})$/);
 if(accountMatch){
