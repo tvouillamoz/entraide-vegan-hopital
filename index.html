@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Entraide végane à l'hôpital — Bêta V8.1</title>
+<title>Entraide végane à l'hôpital — Bêta V8.2</title>
 <style>
 :root{--ink:#24332c;--muted:#68766f;--green:#28684d;--green2:#eaf3ed;--line:#e1e8e3;--paper:#fbfcfa;--white:#fff}
 *{box-sizing:border-box}
@@ -43,18 +43,18 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:32px}
 @media(max-width:600px){main{margin-top:28px}.choices,.grid{grid-template-columns:1fr}.choice{min-height:130px}.panel{padding:19px}}
 [hidden]{display:none!important}
 button:disabled{opacity:.55;cursor:not-allowed}
-#captchaMount{max-width:100%;overflow:auto}
+#captchaMount,#requestCaptchaMount{max-width:100%;overflow:auto}
 </style>
 </head>
 <body>
 <main>
 <header>
   <div class="mark" aria-hidden="true">🌱</div>
-  <div class="pill">Version 8.1 · BÊTA</div>
+  <div class="pill">Version 8.2 · BÊTA</div>
   <h1>Entraide végane<br>à l’hôpital</h1>
   <p class="lead">Un repas végane, un peu de réconfort et de solidarité pendant une hospitalisation.</p>
 </header>
-<div class="notice"><strong>Phase de préinscription des volontaires</strong><p>Les demandes d’aide et le chat restent en simulation : aucune demande réelle n’est envoyée. Utilise uniquement des informations fictives dans ces deux parcours. La préinscription des volontaires sera réelle lorsqu'elle sera ouverte. Aucune aide immédiate n'est garantie.</p><p>Préinscriptions limitées à la Suisse. Les autres pays ne sont pas encore ouverts.</p></div>
+<div class="notice"><strong>Phase de préinscription des volontaires</strong><p>Les parcours de démonstration restent en simulation. Un test privé permet d’enregistrer une demande fictive avec confirmation par e-mail, sans contacter de volontaire. Les préinscriptions publiques ne sont pas encore ouvertes. Aucune aide immédiate n’est garantie.</p><p>Préinscriptions limitées à la Suisse. Les autres pays ne sont pas encore ouverts.</p></div>
 
 <section id="home">
 <div class="notice"><strong>Une rencontre, pas une commande</strong><p>Cette plateforme facilite le premier contact. Même une aide modeste et ponctuelle compte. Aucun engagement dans la durée : une fois en contact, vous êtes libres de vous organiser ensemble selon vos besoins, vos moyens et vos disponibilités.</p><p>Tous les aliments et boissons proposés doivent être véganes.</p></div>
@@ -130,7 +130,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <section id="request" class="panel">
 <p class="notice"><strong>Simulation uniquement.</strong> Aucune demande n’est envoyée. N’utilise pas de données réelles.</p>
   <button class="back" onclick="show('home')">← Retour à l'accueil</button>
-  <h2>Demander de l'aide</h2>
+  <h2>Demander de l'aide</h2><p><button type="button" class="secondary" onclick="openRequestTest('standard')">Tester l’enregistrement privé par e-mail</button></p>
   <p class="intro">Quelques informations pour trouver un ou une volontaire à proximité. Tu peux laisser les champs facultatifs vides.</p>
   <form autocomplete="off" onsubmit="demo(event,'requestResult')">
     <label for="rname">Prénom ou pseudo</label><input id="rname" required placeholder="Comment pouvons-nous t'appeler ?">
@@ -154,7 +154,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </section>
 <section id="quick" class="panel">
 <p class="notice"><strong>Simulation uniquement.</strong> Aucune demande n’est envoyée. N’utilise pas de données réelles.</p>
-<button class="back" onclick="show('home')">← Retour à l'accueil</button><h2>J'ai besoin d'un petit coup de main</h2><p class="intro">Une première rencontre peut suffire. Ce parcours ne garantit pas une aide immédiate et ne remplace pas l’équipe soignante.</p>
+<button class="back" onclick="show('home')">← Retour à l'accueil</button><h2>J'ai besoin d'un petit coup de main</h2><p><button type="button" class="secondary" onclick="openRequestTest('quick')">Tester l’enregistrement privé par e-mail</button></p><p class="intro">Une première rencontre peut suffire. Ce parcours ne garantit pas une aide immédiate et ne remplace pas l’équipe soignante.</p>
 <form autocomplete="off" onsubmit="quickDemo(event)">
 <fieldset style="border:0;padding:0"><legend><strong>Qu'est-ce qui pourrait te faire du bien ?</strong></legend>
 <label class="check"><input type="checkbox" name="quickNeed" value="Quelques biscuits, yaourts ou autres encas"> Quelques biscuits, yaourts ou autres encas</label>
@@ -169,14 +169,93 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <p class="notice">Vérifie que les aliments extérieurs et les visites sont autorisés. Discute des modalités, du budget et des besoins dans le chat. Aucune obligation de donner ou de payer pour autrui.</p>
 <button class="primary" type="submit">Demander un petit coup de main (simulation)</button><p id="quickError" role="status"></p></form>
 <div class="result" id="quickResult">Demande fictive prête. Dans la future application, les volontaires à proximité pourront recevoir une notification. Aucun message réel n’est envoyé.<div class="actions"><button class="primary" onclick="openIncoming()">Consulter la demande comme volontaire</button></div></div></section>
+<section id="requestTest" class="panel">
+  <button type="button" class="back" onclick="show(requestKind==='quick'?'quick':'request')">← Retour à la simulation</button>
+  <h2 id="requestTestTitle">Tester une demande d’aide</h2>
+  <p class="intro">Essai privé avec confirmation par e-mail. Aucun volontaire ne sera contacté.</p>
+  <p class="notice" id="requestTestMode" role="status">Vérification de la disponibilité du test…</p>
+  <form id="requestTestForm" autocomplete="off" onsubmit="submitHelpTest(event)" hidden>
+    <label for="requestTestName">Prénom ou pseudo fictif</label><input id="requestTestName" maxlength="80" required placeholder="Ex. : Test V8.2">
+    <label for="requestTestEmail">Adresse e-mail de test autorisée</label><input id="requestTestEmail" type="email" maxlength="254" required>
+    <label for="requestTestHospital">Nom fictif de l’établissement</label><input id="requestTestHospital" maxlength="120" required placeholder="Ex. : Hôpital de test">
+    <label for="requestTestMunicipality">Commune suisse de l’établissement</label><input id="requestTestMunicipality" maxlength="100" required placeholder="Ex. : Romont" data-municipality>
+    <p class="intro">Choisis la commune, sans adresse personnelle ni numéro de chambre.</p>
+    <fieldset style="border:0;padding:0;margin:20px 0">
+      <legend><strong>De quelle aide aurais-tu besoin ?</strong></legend>
+      <label class="check"><input type="checkbox" name="actualNeed" value="produits"> Quelques produits végans emballés ou encas</label>
+      <label class="check"><input type="checkbox" name="actualNeed" value="boisson"> Une boisson</label>
+      <label class="check"><input type="checkbox" name="actualNeed" value="courses"> Quelques courses</label>
+      <label class="check"><input type="checkbox" name="actualNeed" value="visite"> Une visite pour discuter de mes besoins, si elle est autorisée</label>
+      <label class="check"><input type="checkbox" name="actualNeed" value="compagnie"> Un peu de compagnie</label>
+      <label class="check" id="requestTestMealRow"><input type="checkbox" name="actualNeed" value="maison" id="requestTestMeal" disabled> Un repas préparé maison</label>
+    </fieldset>
+    <fieldset class="notice" style="border-color:#b84a4a;color:#842626">
+      <legend><strong>Allergies alimentaires</strong></legend>
+      <label for="requestTestAllergy">Indique une situation fictive</label>
+      <select id="requestTestAllergy" required onchange="updateRequestMedicalField('requestTestAllergy')"><option value="">Choisir une réponse</option><option value="none">Aucune allergie connue</option><option value="yes">Oui, à préciser</option><option value="unknown">Information inconnue</option></select>
+      <textarea id="requestTestAllergyDetail" maxlength="500" aria-label="Allergies fictives à préciser" placeholder="Ex. : allergie fictive" hidden disabled></textarea>
+      <p id="requestTestAllergyHint" hidden>En cas d’information inconnue, clarifier les allergies avec l’équipe soignante avant toute aide alimentaire.</p>
+    </fieldset>
+    <fieldset class="notice">
+      <legend><strong>Restrictions alimentaires prescrites par l’équipe soignante</strong></legend>
+      <label for="requestTestMedical">Indique une situation fictive</label>
+      <select id="requestTestMedical" required onchange="updateRequestMedicalField('requestTestMedical')"><option value="">Choisir une réponse</option><option value="none">Aucune restriction supplémentaire signalée</option><option value="yes">Oui, à préciser</option><option value="unknown">Information inconnue</option></select>
+      <textarea id="requestTestMedicalDetail" maxlength="500" aria-label="Restrictions fictives à préciser" placeholder="Exemple fictif uniquement" hidden disabled></textarea>
+      <p id="requestTestMedicalHint" hidden>Les restrictions doivent être clarifiées avec l’équipe soignante et communiquées avant toute aide alimentaire.</p>
+    </fieldset>
+    <label class="check"><input type="checkbox" id="requestTestBio"> J'accepte les produits biologiques uniquement.</label>
+    <div id="requestTestFood">
+      <label class="check"><input type="checkbox" id="requestTestHome" onchange="updateRequestFood()"> J'accepte les plats préparés maison.</label>
+      <aside id="requestTestHygiene" class="notice" hidden style="background:#fffaf0;color:#59451e;border-color:#e7c98b">
+        <strong>Précautions pour les repas maison</strong>
+        <p>Ne pas apporter de restes. Ne pas aider en cas de maladie, symptômes grippaux ou troubles digestifs. Relire les allergies avant et après la préparation, respecter les règles d’hygiène et les restrictions de l’équipe soignante. Vérifier les conditions de transport et de remise avec l’établissement.</p>
+        <p>Ces précautions ne garantissent pas l’absence de risques. Aucun repas maison n’est obligatoire.</p>
+      </aside>
+      <label class="check"><input type="checkbox" id="requestTestHot"> Un plat chaud serait souhaité.</label>
+    </div>
+    <label for="requestTestWhen">Quand cette aide serait-elle utile ?</label>
+    <select id="requestTestWhen"><option value="asap">Dès que possible</option><option value="today">Aujourd’hui</option><option value="tomorrow">Demain</option><option value="discuss">À discuter ensemble</option></select>
+    <label for="requestTestReimbursement">Remboursement éventuel des frais réels</label>
+    <select id="requestTestReimbursement"><option value="discuss">À discuter ensemble</option><option value="actual">Remboursement des frais réels envisageable</option><option value="gift">Aide offerte si possible</option></select>
+    <p class="intro">Aucun paiement n’est effectué sur ce site. Pas de marge ni de rémunération ; personne n’est tenu de payer les frais d’autrui.</p>
+    <label for="requestTestDetails">Précisions fictives (facultatif)</label><textarea id="requestTestDetails" maxlength="500" placeholder="Pas de dossier médical, de coordonnées personnelles ni de numéro de chambre."></textarea>
+    <div class="notice">
+      <strong>Confidentialité du test de demande</strong>
+      <p>L’e-mail, le pseudo, l’établissement, les besoins, les allergies et les restrictions sont chiffrés par le serveur avant leur stockage dans D1. La commune, ses coordonnées de référence, l’état et les dates de la demande servent au rapprochement et à l’expiration. Une empreinte calculée à partir de l’e-mail empêche les demandes doubles.</p>
+      <p>Dans cette version, seule la personne disposant du lien privé d’accès pourra consulter sa demande après confirmation de l’e-mail. Aucune demande n’est publiée et aucun volontaire n’est notifié.</p>
+      <p>Les demandes non confirmées expirent après 24 heures ; les demandes confirmées après sept jours au maximum. Le lien privé permet aussi de supprimer la demande. Les sauvegardes et journaux techniques peuvent avoir leurs propres délais.</p>
+      <p>GitHub héberge la page ; Cloudflare héberge et sécurise l’API et la base D1 (juridiction UE), et assure le contrôle antispam. Le serveur transmet le nom recherché de la commune à swisstopo. Brevo reçoit l’e-mail destinataire et les liens privés de confirmation et de gestion, mais aucune allergie ni restriction. Ces services peuvent traiter des données techniques de connexion. Ne transmets jamais les liens privés à d’autres personnes.</p>
+      <p>Responsable : Thierry Vouillamoz. Contact de confidentialité : entraide-vegan.setback898@passinbox.com. Tu peux retirer ton accord en supprimant la demande et exercer tes droits auprès du contact indiqué. En Suisse, tu peux aussi contacter le PFPDT selon les conditions applicables.</p>
+      <label class="check"><input type="checkbox" id="requestTestPrivacy" required> J’ai lu la notice et je consens explicitement au traitement des données de ce test, y compris les informations potentiellement sensibles.</label>
+      <label class="check"><input type="checkbox" id="requestTestFake" required> J’utilise exclusivement des informations fictives, à l’exception de l’adresse e-mail de test autorisée.</label>
+      <label class="check"><input type="checkbox" id="requestTestCommerce" required> Je comprends que cette plateforme est destinée à l’entraide et non à la vente de repas ou de prestations.</label>
+    </div>
+    <div id="requestCaptchaMount" aria-label="Vérification antispam"></div>
+    <div class="actions"><button class="primary" id="requestTestSubmit" type="submit" disabled>Enregistrer ma demande de test</button></div>
+  </form>
+  <div class="result" id="requestTestResult" role="status"></div>
+</section>
+<section id="requestAccount" class="panel">
+  <button type="button" class="back" onclick="location.replace(location.pathname+location.search)">← Fermer cet espace privé</button>
+  <h2 id="requestAccountTitle"></h2>
+  <p id="requestAccountIntro" class="intro"></p>
+  <div class="actions"><button type="button" class="primary" id="requestAccountAction"></button><button type="button" class="secondary" id="requestAccountDelete" hidden>Supprimer ma demande</button></div>
+  <p id="requestAccountStatus" role="status"></p>
+  <div id="requestAccountDetails" hidden>
+    <div class="notice"><strong>Ma demande de test</strong><p id="privateSummary"></p><p id="privatePreferences"></p><p id="privateDetails"></p></div>
+    <div class="notice" style="border-color:#b84a4a;color:#842626"><strong>Allergies alimentaires</strong><p id="privateAllergy"></p></div>
+    <div class="notice"><strong>Restrictions prescrites par l’équipe soignante</strong><p id="privateMedical"></p></div>
+    <p class="intro" id="privateExpiry"></p>
+  </div>
+</section>
 <section id="accountLink" class="panel"><button class="back" onclick="show('home')">← Retour à l'accueil</button><h2 id="accountTitle"></h2><p id="accountIntro"></p><button type="button" class="primary" id="accountButton">Confirmer</button><p id="accountStatus" role="status"></p></section>
-<section class="notice" style="margin-top:24px"><h2 style="font-size:18px;color:var(--ink);margin-top:0">Construisons cette application ensemble</h2><p>Une suggestion, une difficulté rencontrée ou une idée d'amélioration ? Vos retours sont précieux pour faire évoluer cette plateforme d'entraide.</p><p>Partagez vos impressions directement en commentaire de la publication dédiée dans le groupe Facebook « Pour un véganisme populaire ». Merci de ne pas publier de données personnelles ou médicales.</p><a href="https://www.facebook.com/photo?fbid=10243776014917537&amp;set=gm.30059846313638811&amp;idorvanity=2252664794783670&amp;locale=fr_FR" target="_blank" rel="noopener noreferrer" class="primary" style="display:inline-block;border-radius:11px;padding:12px 17px;font-weight:600;text-decoration:none">Donner mon avis sur Facebook</a><p>Merci de participer à la construction de ce projet communautaire. 🌱</p></section><footer>Entraide végane à l'hôpital · Suisse · V8.1</footer>
+<section class="notice" style="margin-top:24px"><h2 style="font-size:18px;color:var(--ink);margin-top:0">Construisons cette application ensemble</h2><p>Une suggestion, une difficulté rencontrée ou une idée d'amélioration ? Vos retours sont précieux pour faire évoluer cette plateforme d'entraide.</p><p>Partagez vos impressions directement en commentaire de la publication dédiée dans le groupe Facebook « Pour un véganisme populaire ». Merci de ne pas publier de données personnelles ou médicales.</p><a href="https://www.facebook.com/photo?fbid=10243776014917537&amp;set=gm.30059846313638811&amp;idorvanity=2252664794783670&amp;locale=fr_FR" target="_blank" rel="noopener noreferrer" class="primary" style="display:inline-block;border-radius:11px;padding:12px 17px;font-weight:600;text-decoration:none">Donner mon avis sur Facebook</a><p>Merci de participer à la construction de ce projet communautaire. 🌱</p></section><footer>Entraide végane à l'hôpital · Suisse · V8.2</footer>
 </main>
 <script>
 function show(which){
   document.getElementById('home').style.display=which==='home'?'block':'none';
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-  if(which!=='home'){document.getElementById(which).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});} if(which==='volunteer')loadRegistration();
+  if(which!=='home'){document.getElementById(which).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});} if(which==='volunteer')loadRegistration(); if(which==='requestTest')loadRequestTest();
 }
 const el=id=>document.getElementById(id);
 function toggleDetail(id){const t=el(id+'Detail'),on=el(id).value==='yes';t.hidden=!on;t.disabled=!on;t.required=on;const h=el(id+'Hint');if(h)h.hidden=el(id).value!=='unknown';}
@@ -255,7 +334,7 @@ function setupMunicipality(input){
         }
       }catch{
         if(requestVersion!==version||!input.isConnected)return;
-        status.textContent="Recherche indisponible. Réessaie lorsque le serveur V8.1 sera accessible.";
+        status.textContent="Recherche indisponible. Réessaie lorsque le serveur sera accessible.";
       }
     },350);
   });
@@ -324,16 +403,11 @@ async function loadRegistration(){
     if(m==="closed")return;
     if(!captchaLoading && widgetId===null){
       captchaLoading=true;
-      const script=document.createElement("script");
-      script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-      script.async=true;
-      script.onload=()=>{
-        try{
-          widgetId=window.turnstile.render("#captchaMount",{sitekey:PUBLIC_SITE_KEY,action:"register",callback:token=>{captchaToken=token;el("registerButton").disabled=false;}, "expired-callback":()=>{captchaToken="";el("registerButton").disabled=true;}, "error-callback":()=>{captchaToken="";el("registerButton").disabled=true;el("registrationMode").textContent="Vérification antispam indisponible. Recharge la page pour réessayer.";}});
-        }catch{el("registrationMode").textContent="Vérification antispam indisponible. Recharge la page.";}
-      };
-      script.onerror=()=>{el("registrationMode").textContent="Vérification antispam indisponible. Recharge la page."};
-      document.head.append(script);
+      try{
+        const turnstile=await loadTurnstile();
+        widgetId=turnstile.render("#captchaMount",{sitekey:PUBLIC_SITE_KEY,action:"register",callback:token=>{captchaToken=token;el("registerButton").disabled=false;}, "expired-callback":()=>{captchaToken="";el("registerButton").disabled=true;}, "error-callback":()=>{captchaToken="";el("registerButton").disabled=true;el("registrationMode").textContent="Vérification antispam indisponible. Recharge la page pour réessayer.";}});
+      }catch{el("registrationMode").textContent="Vérification antispam indisponible. Recharge la page.";}
+      finally{captchaLoading=false;}
     }
   }catch{el("registrationMode").textContent="Le serveur est momentanément inaccessible. Réessaie plus tard.";}
 }
@@ -361,6 +435,171 @@ async function registerVolunteer(e){
     el("veganQuizStatus").textContent="Les deux bonnes réponses sont nécessaires pour poursuivre l’inscription.";
   }catch(ex){el("volunteerResult").textContent=ex.message||"Service temporairement indisponible.";}
   finally{captchaToken="";if(window.turnstile && widgetId!==null)window.turnstile.reset(widgetId);el("volunteerResult").scrollIntoView({behavior:"smooth"});}
+}
+// V8.2 : test de demande réelle, sans notification aux volontaires.
+const REQUEST_EXPECTED_POLICY="requests-v8.2-2026-12-19";
+let requestKind="standard",requestConfig=null,requestCaptchaToken="",requestWidgetId=null,requestCaptchaLoading=false,requestSubmitting=false;
+let turnstilePromise=null;
+function loadTurnstile(){
+  if(window.turnstile && typeof window.turnstile.render==="function")return Promise.resolve(window.turnstile);
+  if(!turnstilePromise){
+    turnstilePromise=new Promise((resolve,reject)=>{
+      const script=document.createElement("script");
+      script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async=true;
+      script.onload=()=>window.turnstile?.render?resolve(window.turnstile):reject(new Error("Turnstile"));
+      script.onerror=()=>reject(new Error("Turnstile"));
+      document.head.append(script);
+    });
+  }
+  return turnstilePromise;
+}
+function openRequestTest(kind){
+  if(kind!==requestKind){
+    el("requestTestForm").reset();
+    el("requestTestMunicipality").dispatchEvent(new Event("input"));
+    updateRequestMedicalField("requestTestAllergy");
+    updateRequestMedicalField("requestTestMedical");
+    el("requestTestResult").style.display="none";
+  }
+  requestKind=kind;
+  el("requestTestTitle").textContent=kind==="quick"?"Tester une demande de petit coup de main":"Tester une demande d’aide";
+  el("requestTestFood").hidden=kind==="quick";
+  el("requestTestMealRow").hidden=kind==="quick";
+  if(kind==="quick"){el("requestTestHome").checked=false;el("requestTestHot").checked=false;}
+  updateRequestFood();
+  show("requestTest");
+}
+function updateRequestMedicalField(id){
+  const value=el(id).value,detail=el(id+"Detail");
+  detail.hidden=value!=="yes";
+  detail.disabled=value!=="yes";
+  detail.required=value==="yes";
+  if(value!=="yes")detail.value="";
+  el(id+"Hint").hidden=value!=="unknown";
+}
+function updateRequestFood(){
+  const on=requestKind==="standard" && el("requestTestHome").checked;
+  el("requestTestMeal").disabled=!on;
+  if(!on)el("requestTestMeal").checked=false;
+  el("requestTestHygiene").hidden=!on;
+}
+async function loadRequestTest(){
+  if(requestConfig?.mode==="test"&&requestWidgetId!==null)return;
+  try{
+    requestConfig=await api("/request-config");
+    if(requestConfig.mode!=="test"||requestConfig.policy!==REQUEST_EXPECTED_POLICY){
+      el("requestTestMode").textContent="Le parcours d’enregistrement privé n’est pas encore disponible. Tu peux revenir à la simulation.";
+      el("requestTestForm").hidden=true;
+      return;
+    }
+    el("requestTestMode").textContent="Test privé : seule l’adresse e-mail autorisée est acceptée. N’entre aucune information médicale réelle.";
+    el("requestTestForm").hidden=false;
+    if(!requestCaptchaLoading && requestWidgetId===null){
+      requestCaptchaLoading=true;
+      try{
+        const turnstile=await loadTurnstile();
+        requestWidgetId=turnstile.render("#requestCaptchaMount",{sitekey:PUBLIC_SITE_KEY,action:"request",
+          callback:token=>{requestCaptchaToken=token;el("requestTestSubmit").disabled=requestSubmitting;},
+          "expired-callback":()=>{requestCaptchaToken="";el("requestTestSubmit").disabled=true;},
+          "error-callback":()=>{requestCaptchaToken="";el("requestTestSubmit").disabled=true;el("requestTestMode").textContent="Vérification antispam indisponible. Recharge la page.";}
+        });
+      }catch{el("requestTestMode").textContent="Vérification antispam indisponible. Recharge la page.";}
+      finally{requestCaptchaLoading=false;}
+    }
+  }catch{
+    el("requestTestMode").textContent="Le serveur de test des demandes n’est pas accessible. Réessaie plus tard.";
+    el("requestTestForm").hidden=true;
+    el("requestTestSubmit").disabled=true;
+  }
+}
+async function submitHelpTest(e){
+  e.preventDefault();
+  if(requestSubmitting||!requestCaptchaToken||requestConfig?.mode!=="test"||requestConfig.policy!==REQUEST_EXPECTED_POLICY)return;
+  const input=el("requestTestMunicipality");
+  const m=municipalitySelections.get(input);
+  if(!m||input.value!==m.display){input.setCustomValidity("Sélectionne une commune dans les propositions.");input.reportValidity();return;}
+  const needs=selectedValues("actualNeed");
+  const output=el("requestTestResult");
+  output.style.display="block";
+  if(!needs.length){output.textContent="Choisis au moins un type d’aide.";return;}
+  const payload={
+    email:el("requestTestEmail").value.trim(),displayName:el("requestTestName").value,hospital:el("requestTestHospital").value,
+    country:"Suisse",municipalityId:m.municipalityId,location:m.location,kind:requestKind,needs,
+    allergyStatus:el("requestTestAllergy").value,allergyDetails:el("requestTestAllergyDetail").value,
+    medicalStatus:el("requestTestMedical").value,medicalDetails:el("requestTestMedicalDetail").value,
+    bioOnly:el("requestTestBio").checked,homeCooked:el("requestTestHome").checked,hot:el("requestTestHot").checked,
+    when:el("requestTestWhen").value,reimbursement:el("requestTestReimbursement").value,details:el("requestTestDetails").value,
+    privacy:el("requestTestPrivacy").checked,testData:el("requestTestFake").checked,noCommercial:el("requestTestCommerce").checked,
+    policy:requestConfig.policy,turnstileToken:requestCaptchaToken
+  };
+  requestSubmitting=true;el("requestTestSubmit").disabled=true;output.textContent="Enregistrement en cours…";
+  try {
+    const result=await api("/request-create",payload);
+    output.textContent=result.message;
+    el("requestTestForm").reset();
+    el("requestTestMunicipality").dispatchEvent(new Event("input"));
+    updateRequestMedicalField("requestTestAllergy");updateRequestMedicalField("requestTestMedical");updateRequestFood();
+  }catch(ex){output.textContent=ex.message||"Service temporairement indisponible.";}
+  finally{
+    requestCaptchaToken="";requestSubmitting=false;
+    if(window.turnstile&&requestWidgetId!==null)window.turnstile.reset(requestWidgetId);
+    output.scrollIntoView({behavior:"smooth"});
+  }
+}
+const NEED_LABELS={produits:"Produits végans emballés ou encas",maison:"Repas maison",courses:"Courses",compagnie:"Compagnie",visite:"Visite autorisée",boisson:"Boisson"};
+const WHEN_LABELS={asap:"Dès que possible",today:"Aujourd’hui",tomorrow:"Demain",discuss:"À discuter ensemble"};
+const REFUND_LABELS={discuss:"À discuter ensemble",actual:"Remboursement des frais réels envisageable",gift:"Aide offerte si possible"};
+function showOwnRequest(r){
+  const data=r.request;
+  el("privateSummary").textContent=[data.displayName,data.hospital,data.location,data.needs.map(n=>NEED_LABELS[n]||"Autre").join(", ")].join(" · ");
+  el("privatePreferences").textContent=(WHEN_LABELS[data.when]||"À discuter")+" · "+(data.homeCooked?"Repas maison acceptés":"Repas maison non acceptés")+" · "+(data.hot?"Plat chaud souhaité":"Pas de préférence pour un plat chaud")+" · "+(data.bioOnly?"Bio uniquement":"Bio ou non bio")+" · "+(REFUND_LABELS[data.reimbursement]||"Frais à discuter");
+  el("privateDetails").textContent=data.details||"Aucune précision supplémentaire.";
+  el("privateAllergy").textContent=data.allergyStatus==="yes"?data.allergyDetails:data.allergyStatus==="none"?"Aucune allergie connue":"Information inconnue : à clarifier avant toute aide alimentaire.";
+  el("privateMedical").textContent=data.medicalStatus==="yes"?data.medicalDetails:data.medicalStatus==="none"?"Aucune restriction supplémentaire signalée":"Information inconnue : à clarifier avec l’équipe soignante.";
+  el("privateExpiry").textContent="Expiration de la demande : "+new Date(data.expiresAt*1000).toLocaleString("fr-CH");
+  el("requestAccountDetails").hidden=false;
+}
+function clearOwnRequest(){
+  el("requestAccountDetails").hidden=true;
+  for(const id of ["privateSummary","privatePreferences","privateDetails","privateAllergy","privateMedical","privateExpiry"])el(id).textContent="";
+}
+function initRequestAccount(action,token){
+  show("requestAccount");
+  const confirm=action==="request-confirm";
+  const button=el("requestAccountAction"),remove=el("requestAccountDelete"),status=el("requestAccountStatus");
+  el("requestAccountTitle").textContent=confirm?"Confirmer ma demande de test":"Gérer ma demande de test";
+  el("requestAccountIntro").textContent=confirm?"Clique pour confirmer ton e-mail. Aucun volontaire n’est prévenu.":"Ce lien privé permet de consulter ou de supprimer ta demande. Ne le transfère pas.";
+  button.textContent=confirm?"Confirmer ma demande":"Consulter ma demande";
+  remove.hidden=confirm;
+  let busy=false;
+  button.onclick=async()=>{
+    if(busy)return;
+    busy=true;button.disabled=true;remove.disabled=true;clearOwnRequest();
+    try{
+      const result=await api(confirm?"/request-confirm":"/request-view",{token});
+      status.textContent=result.message||(result.status==="open"?"Demande confirmée. Aucun volontaire n’est encore contacté.":"");
+      if(confirm){button.hidden=true;}
+      else if(result.status==="open"){showOwnRequest(result);}
+    }catch(ex){status.textContent=ex.message||"Service indisponible.";}
+    finally{busy=false;button.disabled=false;remove.disabled=false;}
+  };
+  remove.onclick=async()=>{
+    if(busy||!window.confirm("Supprimer cette demande et ses informations privées ?"))return;
+    busy=true;button.disabled=true;remove.disabled=true;clearOwnRequest();
+    try{
+      const result=await api("/request-delete",{token});
+      status.textContent=result.message;button.hidden=true;remove.hidden=true;
+    }catch(ex){status.textContent=ex.message||"Service indisponible.";}
+    finally{busy=false;button.disabled=false;remove.disabled=false;}
+  };
+}
+setupMunicipality(el("requestTestMunicipality"));
+
+const requestAccountMatch=location.hash.match(/^#(request-confirm|request-access)=([a-f0-9]{64})$/);
+if(requestAccountMatch){
+  history.replaceState(null,"",location.pathname+location.search);
+  initRequestAccount(requestAccountMatch[1],requestAccountMatch[2]);
 }
 const accountMatch=location.hash.match(/^#(confirm|unsubscribe)=([a-f0-9]{64})$/);
 if(accountMatch){
