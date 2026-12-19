@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Entraide végane à l'hôpital — Bêta V8.2</title>
+<title>Entraide végane à l'hôpital — Bêta V8.3</title>
 <style>
 :root{--ink:#24332c;--muted:#68766f;--green:#28684d;--green2:#eaf3ed;--line:#e1e8e3;--paper:#fbfcfa;--white:#fff}
 *{box-sizing:border-box}
@@ -50,7 +50,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <main>
 <header>
   <div class="mark" aria-hidden="true">🌱</div>
-  <div class="pill">Version 8.2 · BÊTA</div>
+  <div class="pill">Version 8.3 · BÊTA</div>
   <h1>Entraide végane<br>à l’hôpital</h1>
   <p class="lead">Un repas végane, un peu de réconfort et de solidarité pendant une hospitalisation.</p>
 </header>
@@ -176,7 +176,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <p class="notice" id="requestTestMode" role="status">Vérification de la disponibilité du test…</p>
   <form id="requestTestForm" autocomplete="off" onsubmit="submitHelpTest(event)" hidden>
     <label for="requestTestName">Prénom ou pseudo fictif</label><input id="requestTestName" maxlength="80" required placeholder="Ex. : Test V8.2">
-    <label for="requestTestEmail">Adresse e-mail de test autorisée</label><input id="requestTestEmail" type="email" maxlength="254" required>
+    <label for="requestTestEmail">Adresse e-mail de test dédiée aux demandes d’aide</label><input id="requestTestEmail" type="email" maxlength="254" required>
     <label for="requestTestHospital">Nom fictif de l’établissement</label><input id="requestTestHospital" maxlength="120" required placeholder="Ex. : Hôpital de test">
     <label for="requestTestMunicipality">Commune suisse de l’établissement</label><input id="requestTestMunicipality" maxlength="100" required placeholder="Ex. : Romont" data-municipality>
     <p class="intro">Choisis la commune, sans adresse personnelle ni numéro de chambre.</p>
@@ -222,7 +222,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <div class="notice">
       <strong>Confidentialité du test de demande</strong>
       <p>L’e-mail, le pseudo, l’établissement, les besoins, les allergies et les restrictions sont chiffrés par le serveur avant leur stockage dans D1. La commune, ses coordonnées de référence, l’état et les dates de la demande servent au rapprochement et à l’expiration. Une empreinte calculée à partir de l’e-mail empêche les demandes doubles.</p>
-      <p>Dans cette version, seule la personne disposant du lien privé d’accès pourra consulter sa demande après confirmation de l’e-mail. Aucune demande n’est publiée et aucun volontaire n’est notifié.</p>
+      <p>Dans cette version, seule la personne disposant du lien privé d’accès pourra consulter sa demande après confirmation de l’e-mail. Un calcul de proximité indique seulement combien de volontaires de test sont géographiquement compatibles, sans révéler leur identité ni leur zone. Aucune demande n’est publiée et aucun volontaire n’est notifié.</p>
       <p>Les demandes non confirmées expirent après 24 heures ; les demandes confirmées après sept jours au maximum. Le lien privé permet aussi de supprimer la demande. Les sauvegardes et journaux techniques peuvent avoir leurs propres délais.</p>
       <p>GitHub héberge la page ; Cloudflare héberge et sécurise l’API et la base D1 (juridiction UE), et assure le contrôle antispam. Le serveur transmet le nom recherché de la commune à swisstopo. Brevo reçoit l’e-mail destinataire et les liens privés de confirmation et de gestion, mais aucune allergie ni restriction. Ces services peuvent traiter des données techniques de connexion. Ne transmets jamais les liens privés à d’autres personnes.</p>
       <p>Responsable : Thierry Vouillamoz. Contact de confidentialité : entraide-vegan.setback898@passinbox.com. Tu peux retirer ton accord en supprimant la demande et exercer tes droits auprès du contact indiqué. En Suisse, tu peux aussi contacter le PFPDT selon les conditions applicables.</p>
@@ -246,10 +246,16 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <div class="notice" style="border-color:#b84a4a;color:#842626"><strong>Allergies alimentaires</strong><p id="privateAllergy"></p></div>
     <div class="notice"><strong>Restrictions prescrites par l’équipe soignante</strong><p id="privateMedical"></p></div>
     <p class="intro" id="privateExpiry"></p>
+    <div class="notice">
+      <strong>Rapprochement géographique — test privé</strong>
+      <p>Le calcul utilise la distance à vol d’oiseau entre les communes et les rayons choisis. Aucun e-mail ne sera envoyé.</p>
+      <button id="requestAccountMatch" type="button" class="secondary" hidden>Tester le rapprochement géographique</button>
+      <p id="requestMatchStatus" role="status"></p>
+    </div>
   </div>
 </section>
 <section id="accountLink" class="panel"><button class="back" onclick="show('home')">← Retour à l'accueil</button><h2 id="accountTitle"></h2><p id="accountIntro"></p><button type="button" class="primary" id="accountButton">Confirmer</button><p id="accountStatus" role="status"></p></section>
-<section class="notice" style="margin-top:24px"><h2 style="font-size:18px;color:var(--ink);margin-top:0">Construisons cette application ensemble</h2><p>Une suggestion, une difficulté rencontrée ou une idée d'amélioration ? Vos retours sont précieux pour faire évoluer cette plateforme d'entraide.</p><p>Partagez vos impressions directement en commentaire de la publication dédiée dans le groupe Facebook « Pour un véganisme populaire ». Merci de ne pas publier de données personnelles ou médicales.</p><a href="https://www.facebook.com/photo?fbid=10243776014917537&amp;set=gm.30059846313638811&amp;idorvanity=2252664794783670&amp;locale=fr_FR" target="_blank" rel="noopener noreferrer" class="primary" style="display:inline-block;border-radius:11px;padding:12px 17px;font-weight:600;text-decoration:none">Donner mon avis sur Facebook</a><p>Merci de participer à la construction de ce projet communautaire. 🌱</p></section><footer>Entraide végane à l'hôpital · Suisse · V8.2</footer>
+<section class="notice" style="margin-top:24px"><h2 style="font-size:18px;color:var(--ink);margin-top:0">Construisons cette application ensemble</h2><p>Une suggestion, une difficulté rencontrée ou une idée d'amélioration ? Vos retours sont précieux pour faire évoluer cette plateforme d'entraide.</p><p>Partagez vos impressions directement en commentaire de la publication dédiée dans le groupe Facebook « Pour un véganisme populaire ». Merci de ne pas publier de données personnelles ou médicales.</p><a href="https://www.facebook.com/photo?fbid=10243776014917537&amp;set=gm.30059846313638811&amp;idorvanity=2252664794783670&amp;locale=fr_FR" target="_blank" rel="noopener noreferrer" class="primary" style="display:inline-block;border-radius:11px;padding:12px 17px;font-weight:600;text-decoration:none">Donner mon avis sur Facebook</a><p>Merci de participer à la construction de ce projet communautaire. 🌱</p></section><footer>Entraide végane à l'hôpital · Suisse · V8.3</footer>
 </main>
 <script>
 function show(which){
@@ -559,9 +565,12 @@ function showOwnRequest(r){
   el("privateMedical").textContent=data.medicalStatus==="yes"?data.medicalDetails:data.medicalStatus==="none"?"Aucune restriction supplémentaire signalée":"Information inconnue : à clarifier avec l’équipe soignante.";
   el("privateExpiry").textContent="Expiration de la demande : "+new Date(data.expiresAt*1000).toLocaleString("fr-CH");
   el("requestAccountDetails").hidden=false;
+  el("requestAccountMatch").hidden=false;
 }
 function clearOwnRequest(){
   el("requestAccountDetails").hidden=true;
+  el("requestAccountMatch").hidden=true;
+  el("requestMatchStatus").textContent="";
   for(const id of ["privateSummary","privatePreferences","privateDetails","privateAllergy","privateMedical","privateExpiry"])el(id).textContent="";
 }
 function initRequestAccount(action,token){
@@ -583,6 +592,20 @@ function initRequestAccount(action,token){
       else if(result.status==="open"){showOwnRequest(result);}
     }catch(ex){status.textContent=ex.message||"Service indisponible.";}
     finally{busy=false;button.disabled=false;remove.disabled=false;}
+  };
+  el("requestAccountMatch").onclick=async()=>{
+    if(busy||confirm)return;
+    busy=true;
+    const matchButton=el("requestAccountMatch"),matchStatus=el("requestMatchStatus");
+    matchButton.disabled=true;button.disabled=true;remove.disabled=true;
+    matchStatus.textContent="Calcul en cours…";
+    try{
+      const result=await api("/request-match-preview",{token});
+      const n=result.compatibleCount;
+      if(!Number.isInteger(n)||n<0)throw new Error("Résultat indisponible.");
+      matchStatus.textContent=n===0?"Aucun volontaire de test compatible géographiquement. Aucun e-mail envoyé.":n+" volontaire"+(n>1?"s":"")+" de test compatible"+(n>1?"s":"")+" géographiquement. Aucun e-mail envoyé.";
+    }catch(ex){matchStatus.textContent=ex.message||"Calcul indisponible.";}
+    finally{busy=false;matchButton.disabled=false;button.disabled=false;remove.disabled=false;}
   };
   remove.onclick=async()=>{
     if(busy||!window.confirm("Supprimer cette demande et ses informations privées ?"))return;
